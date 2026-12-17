@@ -124,7 +124,7 @@ details{border-top:2px solid rgba(0,0,0,.15);padding-top:6px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;padding:8px 0 6px}
 .set label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
-.set input[type=number],.set input[type=date],.set input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#1c1917;width:100%}
+.set input[type=number]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#1c1917;width:100%}
 .set .chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px}
 .set .chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}
 .credit{margin:0;color:var(--soft);font-size:15px}
@@ -141,8 +141,6 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
       <label class="chk"><input type="checkbox" id="s-sound">Chime when time’s up</label>
       <label class="chk"><input type="checkbox" id="s-ab">Start breaks automatically</label>
       <label class="chk"><input type="checkbox" id="s-af">Start focus automatically</label>
-      <label>Your birthday (optional)<input type="date" id="s-bday"></label>
-      <label>Your cat’s name (optional)<input type="text" id="s-cat" maxlength="30" autocomplete="off"></label>
       <label class="chk"><input type="checkbox" id="s-tick">Tick-tock sound</label>
       <label class="chk"><input type="checkbox" id="s-notify">Notify me when time’s up</label>
     </div>
@@ -219,12 +217,12 @@ const C = {
   dogs: [],
   dogCaps: ['{breed}, reporting for duty.', '{breed}. Triaged as: very good.', 'One (1) {breed}, as prescribed.', '{breed}, on call.'],
   goatCaps: ['Baby goat. Not a dog. Nobody could stop it.', 'Baby goat, covering the dog’s shift.', 'Baby goat. Condition: extremely stable.'],
-  // Her cat, as a rare reward. Add photo files (e.g. 'cat/1.jpg') to switch it on; she can set the name in Settings.
+  // Her cat: add a name to use it in the jokes, and photo files (e.g. 'cat/1.jpg') to switch on the rare reward.
   cat: {name: '', photos: [], chance: 0.05},
   catLines: ['{cat} has taken over today’s reward. Nobody was consulted.',
     '{cat}, a legendary drop. Somewhere, a dog is furious.',
     '{cat} would like it noted that this is the best reward in the rotation.'],
-  birthday: '',          // her birthday as 'MM-DD'; she can also set it herself in Settings
+  birthday: '',          // her birthday as 'MM-DD' to switch on the birthday line
   // Special days: a greeting on the timer, and the first reward of the day gets its own line
   days: [
     {from: '12-25', to: '12-25', hi: 'Merry Christmas, {name}. Nobody’s checking whether you work today.', line: 'A pomodoro on Christmas? The {animal} is concerned, but impressed.'},
@@ -299,7 +297,7 @@ const C = {
 
 const $ = id => document.getElementById(id);
 const KEY = 'pomodoro-gift-v1';
-const DEF = {focus:25, short:5, long:15, every:4, sound:true, autoBreak:false, autoFocus:false, tick:false, notify:false, bday:'', cat:''};
+const DEF = {focus:25, short:5, long:15, every:4, sound:true, autoBreak:false, autoFocus:false, tick:false, notify:false};
 let S = {mode:'focus', running:false, endAt:0, left:DEF.focus*60000, cycle:0, today:{d:'', n:0, books:[]}, total:0, mins:0, sday:'', set:{...DEF}, bag:[], lb:{}, seen:false};
 let iv = 0, to = 0, note = '', ac = null, lastFocus = null, lastSec = -1, freshBook = -1, shelfSig = '';
 const quiet = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -307,11 +305,11 @@ const quiet = () => window.matchMedia && matchMedia('(prefers-reduced-motion: re
 const fill = s => s.replaceAll('{name}', C.name).replaceAll('{gifter}', C.gifter).replaceAll('{cat}', catName())
   .replaceAll('{min}', S.set.focus).replaceAll('{every}', S.set.every).replaceAll('{long}', S.set.long)
   .replaceAll('{hours}', Math.round((S.mins || 0) / 60));
-const catName = () => C.cat.name || (S.set.cat || '').trim() || 'Your cat';
+const catName = () => C.cat.name || 'Your cat';
 const animal = (s, kind) => s.replaceAll('{animal}', kind === 'goat' ? 'baby goat' : kind === 'cat' ? 'cat' : 'dog');
 /* today's special day, if any */
 const md = () => { const t = new Date(); return String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
-const special = () => { const m = md(); return C.days.find(d => d.birthday ? ((C.birthday || S.set.bday) === m) : (m >= d.from && m <= d.to)); };
+const special = () => { const m = md(); return C.days.find(d => d.birthday ? (C.birthday && C.birthday === m) : (m >= d.from && m <= d.to)); };
 let demo = location.hash === '#demo';
 const DEMO = {focus: 10, short: 5, long: 8};   // seconds, for previewing
 const dur = m => demo ? DEMO[m] * 1000 : S.set[m] * 60000;
@@ -609,7 +607,6 @@ const reward = (isSet, preview) => {
 const nums = [['s-focus', 'focus', 1, 120], ['s-short', 'short', 1, 60], ['s-long', 'long', 1, 90], ['s-every', 'every', 2, 10]];
 const chks = [['s-sound', 'sound'], ['s-ab', 'autoBreak'], ['s-af', 'autoFocus'], ['s-tick', 'tick'], ['s-notify', 'notify']];
 const fillSettings = () => {
-  $('s-bday').value = S.set.bday ? '2000-' + S.set.bday : ''; $('s-cat').value = S.set.cat || '';
   nums.forEach(([id, k]) => $(id).value = S.set[k]);
   chks.forEach(([id, k]) => $(id).checked = !!S.set[k]);
 };
@@ -621,8 +618,6 @@ nums.forEach(([id, k, lo, hi]) => $(id).addEventListener('change', e => {
   save(); drawAll();
 }));
 chks.forEach(([id, k]) => k !== 'notify' && $(id).addEventListener('change', e => { S.set[k] = e.target.checked; if (k === 'tick' && S.set.tick) unlock(); save(); }));
-$('s-bday').addEventListener('change', e => { S.set.bday = /^\d{4}-\d\d-\d\d$/.test(e.target.value) ? e.target.value.slice(5) : ''; save(); drawAll(); });
-$('s-cat').addEventListener('change', e => { S.set.cat = e.target.value.trim().slice(0, 30); save(); });
 $('s-notify').addEventListener('change', e => {
   const box = e.target;
   if (!box.checked) { S.set.notify = false; save(); return; }
