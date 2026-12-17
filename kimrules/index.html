@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#cf3426">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Pomodoro">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pomodoro for Kim</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,6 +56,17 @@ main{max-width:1100px;margin:0 auto;padding:16px max(4vw,16px) 28px;display:grid
 @keyframes look{from{transform:translateX(calc(var(--es,2) * -1%))}to{transform:translateX(calc(var(--es,2) * 1%))}}
 .ticking .pend,.ticking .tail{animation:swing 1s ease-in-out infinite alternate}
 .ticking .eyes{animation:look 1s ease-in-out infinite alternate}
+.ticking.hurry .tail,.ticking.hurry .pend,.ticking.hurry .eyes{animation-duration:.45s}
+.layers .sleep{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
+body[data-mode=short] .layers .sleep,body[data-mode=long] .layers .sleep,.blink .layers .sleep{opacity:1}
+.blink .layers .sleep{transition:none}
+.zz{display:none;position:absolute;left:80%;top:9%;font-family:Shrikhand,Georgia,serif;color:var(--ink);pointer-events:none}
+body[data-mode=short] .zz,body[data-mode=long] .zz{display:block}
+.zz span{position:absolute;left:0;top:0;opacity:0;animation:zz 3.6s ease-in infinite}
+.zz span:nth-child(1){font-size:20px}
+.zz span:nth-child(2){font-size:26px;animation-delay:1.2s}
+.zz span:nth-child(3){font-size:32px;animation-delay:2.4s}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(26px,-58px)}}
 .panel{display:grid;gap:18px;justify-items:start}
 @media(max-width:759px){.panel{justify-items:center;text-align:center}}
 .modes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px;border-radius:999px;background:rgba(0,0,0,.13)}
@@ -65,6 +83,19 @@ main{max-width:1100px;margin:0 auto;padding:16px max(4vw,16px) 28px;display:grid
 .dots span{color:var(--soft);font-size:15px}
 .demo{margin:0;padding:6px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600}
 .demo[hidden]{display:none}
+.shelfbox{width:min(100%,440px);display:grid;gap:8px}
+.shelf{display:grid;gap:22px;padding-bottom:12px}
+.shelfrow{position:relative;display:flex;align-items:flex-end;gap:3px;min-height:172px;padding:0 12px}
+.shelfrow::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:#6b4423;border-top:3px solid #9a6a3c;border-radius:2px}
+.book{flex:none;width:var(--w);height:var(--h);background:var(--c);color:var(--t);border-radius:3px 3px 1px 1px;writing-mode:vertical-rl;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:12px 0;overflow:hidden;white-space:nowrap;position:relative}
+.book::before,.book::after{content:"";position:absolute;left:3px;right:3px;height:2px;background:currentColor;opacity:.45}
+.book::before{top:5px}.book::after{bottom:5px}
+.book.new{animation:drop .55s cubic-bezier(.3,1.4,.6,1)}
+@keyframes drop{from{transform:translateY(-34px);opacity:0}}
+.bookend{flex:none;width:12px;height:46px;margin-left:4px;background:#2a2522;border-radius:3px 3px 0 0}
+.shelfrow.none{min-height:52px}
+.empty{align-self:center;font-size:14px;color:var(--soft);text-align:start}
+.shelfcap{margin:0;font-size:15px;color:var(--soft)}
 </style>
 <main>
   <div class="art" id="art"></div>
@@ -82,6 +113,7 @@ main{max-width:1100px;margin:0 auto;padding:16px max(4vw,16px) 28px;display:grid
       <button class="ghost" id="skip">Skip</button>
     </div>
     <div class="dots" id="dots"></div>
+    <div class="shelfbox"><div class="shelf" id="shelf" role="img" aria-label="Today’s shelf"></div><p class="shelfcap" id="shelfcap">Today’s shelf</p></div>
     <p class="demo" id="demo" hidden>Demo speed: 10-second focus, 5-second breaks. Nothing is saved.</p>
   </section>
 </main>
@@ -92,7 +124,7 @@ details{border-top:2px solid rgba(0,0,0,.15);padding-top:6px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;padding:8px 0 6px}
 .set label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
-.set input[type=number]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#1c1917;width:100%}
+.set input[type=number],.set input[type=date],.set input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#1c1917;width:100%}
 .set .chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px}
 .set .chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}
 .credit{margin:0;color:var(--soft);font-size:15px}
@@ -109,6 +141,10 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
       <label class="chk"><input type="checkbox" id="s-sound">Chime when time’s up</label>
       <label class="chk"><input type="checkbox" id="s-ab">Start breaks automatically</label>
       <label class="chk"><input type="checkbox" id="s-af">Start focus automatically</label>
+      <label>Your birthday (optional)<input type="date" id="s-bday"></label>
+      <label>Your cat’s name (optional)<input type="text" id="s-cat" maxlength="30" autocomplete="off"></label>
+      <label class="chk"><input type="checkbox" id="s-tick">Tick-tock sound</label>
+      <label class="chk"><input type="checkbox" id="s-notify">Notify me when time’s up</label>
     </div>
   </details>
   <p class="credit"><span id="credit">Made by Nabil, who learned this from you.</span> <button id="again">Read the card again</button></p>
@@ -183,10 +219,38 @@ const C = {
   dogs: [],
   dogCaps: ['{breed}, reporting for duty.', '{breed}. Triaged as: very good.', 'One (1) {breed}, as prescribed.', '{breed}, on call.'],
   goatCaps: ['Baby goat. Not a dog. Nobody could stop it.', 'Baby goat, covering the dog’s shift.', 'Baby goat. Condition: extremely stable.'],
+  // Her cat, as a rare reward. Add photo files (e.g. 'cat/1.jpg') to switch it on; she can set the name in Settings.
+  cat: {name: '', photos: [], chance: 0.05},
+  catLines: ['{cat} has taken over today’s reward. Nobody was consulted.',
+    '{cat}, a legendary drop. Somewhere, a dog is furious.',
+    '{cat} would like it noted that this is the best reward in the rotation.'],
+  birthday: '',          // her birthday as 'MM-DD'; she can also set it herself in Settings
+  // Special days: a greeting on the timer, and the first reward of the day gets its own line
+  days: [
+    {from: '12-25', to: '12-25', hi: 'Merry Christmas, {name}. Nobody’s checking whether you work today.', line: 'A pomodoro on Christmas? The {animal} is concerned, but impressed.'},
+    {from: '01-01', to: '01-01', hi: 'Happy New Year, {name}. New year, same tomato.', line: 'First pomodoro of the year. The bar is now set. Sorry.'},
+    {from: '05-06', to: '05-12', hi: 'Happy Nurses Week, {name}. This timer would like to thank you for your service, and also take your break for you.', line: 'Nurses Week bonus: one {animal}, no prior authorization required.'},
+    {birthday: true, hi: 'Happy birthday, {name}. Today’s pomodoros are optional. The dogs are mandatory.', line: 'A birthday pomodoro. Frankly unnecessary, deeply admirable. Here’s a {animal}.'}
+  ],
+  // All-time milestones
+  miles: {
+    1: 'First pomodoro on the new timer. {gifter} says hi.',
+    10: 'Ten pomodoros. You’re officially a regular. The {animal} knows your order.',
+    50: 'Fifty pomodoros. That’s about {hours} hours of focus. Somewhere, a to-be-read pile trembles.',
+    100: 'One hundred pomodoros, {name}. About {hours} hours of focus. {gifter} has been notified and is proud, in a normal amount.',
+    250: '250 pomodoros. The dogs have formed a committee about you.',
+    500: '500 pomodoros. At this point the tomato works for you.',
+    1000: 'One thousand pomodoros. Please tell {gifter}. This isn’t a joke line, he actually wants to know.'
+  },
+  // Spines on the bookshelf
+  titles: ['Pride & Productivity', 'Crime & Punctuality', 'Moby Deadline', 'Wuthering Deadlines', 'Gone with the Timer',
+    'Of Mice & Minutes', 'Brave New Timer', 'A Tale of Two Breaks', 'War & Peace & Quiet', 'Catcher in the Break',
+    'Infinite Rest', 'Sense & Scheduling', 'The Grapes of Rest', '25 Minutes of Solitude', 'Call of the Wild Goat',
+    'Bleak House Call', 'The Sun Also Rests', 'Tender Is the Break', 'To Kill a Deadline', 'Things Get Done'],
   // Clock art: transparent PNG layers, all exported at the same canvas size.
   // Leave body empty to use the built-in clock.
   clock: {
-    body: 'clock/body.png', tail: 'clock/tail.png', eyes: 'clock/eyes.png',
+    body: 'clock/body.png', tail: 'clock/tail.png', eyes: 'clock/eyes.png', sleep: 'clock/sleep.png',
     tailPivot: '49.91% 72.66%', // where the tail attaches, as % of the image
     swing: 11,                  // tail swing, degrees
     eyeShift: 1.7,              // eye travel, % of width
@@ -211,7 +275,7 @@ const C = {
     'Reward unlocked: one (1) {animal}. No cash value. Non-transferable.',
     'You did the work. The {animal} did nothing. You’re both doing great.',
     'Another one done. At this rate you’ll be insufferable by Friday.',
-    'Your cat has been told you’re looking at a {animal}. Your cat is pretending not to care.',
+    '{cat} has been told you’re looking at a {animal}. {cat} is pretending not to care.',
     'D:The clock is a cat. The reward is a dog. Nobody here is happy about the arrangement except you.',
     'G:The dog was busy. Please accept this baby goat.',
     'G:Plot twist: baby goat. You’re welcome.',
@@ -235,12 +299,19 @@ const C = {
 
 const $ = id => document.getElementById(id);
 const KEY = 'pomodoro-gift-v1';
-const DEF = {focus:25, short:5, long:15, every:4, sound:true, autoBreak:false, autoFocus:false};
-let S = {mode:'focus', running:false, endAt:0, left:DEF.focus*60000, cycle:0, today:{d:'', n:0}, set:{...DEF}, bag:[], lb:{}, seen:false};
-let iv = 0, to = 0, note = '', ac = null, lastFocus = null;
+const DEF = {focus:25, short:5, long:15, every:4, sound:true, autoBreak:false, autoFocus:false, tick:false, notify:false, bday:'', cat:''};
+let S = {mode:'focus', running:false, endAt:0, left:DEF.focus*60000, cycle:0, today:{d:'', n:0, books:[]}, total:0, mins:0, sday:'', set:{...DEF}, bag:[], lb:{}, seen:false};
+let iv = 0, to = 0, note = '', ac = null, lastFocus = null, lastSec = -1, freshBook = -1, shelfSig = '';
+const quiet = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const fill = s => s.replaceAll('{name}', C.name).replaceAll('{gifter}', C.gifter)
-  .replaceAll('{min}', S.set.focus).replaceAll('{every}', S.set.every).replaceAll('{long}', S.set.long);
+const fill = s => s.replaceAll('{name}', C.name).replaceAll('{gifter}', C.gifter).replaceAll('{cat}', catName())
+  .replaceAll('{min}', S.set.focus).replaceAll('{every}', S.set.every).replaceAll('{long}', S.set.long)
+  .replaceAll('{hours}', Math.round((S.mins || 0) / 60));
+const catName = () => C.cat.name || (S.set.cat || '').trim() || 'Your cat';
+const animal = (s, kind) => s.replaceAll('{animal}', kind === 'goat' ? 'baby goat' : kind === 'cat' ? 'cat' : 'dog');
+/* today's special day, if any */
+const md = () => { const t = new Date(); return String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+const special = () => { const m = md(); return C.days.find(d => d.birthday ? ((C.birthday || S.set.bday) === m) : (m >= d.from && m <= d.to)); };
 let demo = location.hash === '#demo';
 const DEMO = {focus: 10, short: 5, long: 8};   // seconds, for previewing
 const dur = m => demo ? DEMO[m] * 1000 : S.set[m] * 60000;
@@ -277,6 +348,7 @@ const buildArt = () => {
     ${k.tail ? `<img class="tail" src="${k.tail}" alt="" style="transform-origin:${k.tailPivot}">` : ''}
     <img class="body" src="${k.body}" alt="Black cat clock">
     ${k.eyes ? `<img class="eyes" src="${k.eyes}" alt="">` : ''}
+    ${k.sleep ? `<img class="sleep" src="${k.sleep}" alt=""><div class="zz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></div>` : ''}
     ${k.face ? `<div class="face" style="left:${k.face.x}%;top:${k.face.y}%;width:${k.face.d}%"><svg viewBox="0 0 100 100"><circle class="wedge" data-p="${P2}" cx="50" cy="50" r="25" fill="none" style="stroke:var(--deep)" stroke-width="50" stroke-dasharray="${P2} ${P2}" transform="rotate(-90 50 50)" opacity=".88"/><line class="hand" x1="50" y1="50" x2="50" y2="3" stroke="#1c1917" stroke-width="3.4" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="#1c1917"/><circle cx="50" cy="50" r="2.2" fill="#d6d6d6"/></svg></div>` : ''}
   </div>` : clockSVG;
 };
@@ -351,7 +423,13 @@ const getLocal = () => {
   const img = new Image(); img.src = d.src; img.alt = d.caption || 'A very good dog';
   return {kind: 'dog', img, caption: d.caption || ''};
 };
+const getCat = async () => {
+  const src = C.cat.photos[fromBag('cat', [...C.cat.photos.keys()])], img = await loadImg(src);
+  img.alt = catName();
+  return {kind: 'cat', img, caption: `${catName()}. Legendary drop.`};
+};
 const getReward = async () => {
+  if (C.cat.photos.length && Math.random() < C.cat.chance) { try { return await getCat(); } catch (e) {} }
   if (C.online) {
     try { return (C.goats.length && Math.random() < C.goatChance) ? await getGoat() : await getDog(); }
     catch (e) { try { return await getDog(); } catch (e2) {} }
@@ -376,11 +454,53 @@ const chime = () => {
   } catch (e) {}
 };
 
+const tick = hi => {
+  if (!ac) return;
+  try {
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = hi ? 1900 : 1450;
+    g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .04);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .05);
+  } catch (e) {}
+};
+const notify = (title, body) => {
+  if (!S.set.notify || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+  try { const n = new Notification(title, {body, icon: 'icon-192.png', tag: 'pomodoro'}); n.onclick = () => { focus(); n.close(); }; } catch (e) {}
+};
+
+/* ---- bookshelf ---- */
+const BC = [['#2f5d50','#f3e9d2'],['#27406b','#f3e9d2'],['#d9a441','#2a1d0a'],['#7a2433','#f3e9d2'],['#2a7f7a','#f3e9d2'],['#efe3c8','#3a2a1a'],
+  ['#5b3b6e','#f3e9d2'],['#1f1f24','#e9d8a6'],['#4a5560','#f3e9d2'],['#3d6b3a','#f3e9d2'],['#c97f2a','#2a1d0a'],['#d48a8a','#2a1414']];
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const newBook = () => {
+  const books = S.today.books, t = fromBag('title', [...C.titles.keys()]);
+  let c = Math.floor(Math.random() * BC.length);
+  if (books.length && books[books.length - 1].c === c) c = (c + 1) % BC.length;
+  return {t, c, w: 24 + Math.floor(Math.random() * 9), h: Math.min(168, Math.round(C.titles[t].length * 6.3 + 26 + Math.random() * 10))};
+};
+const drawShelf = () => {
+  const el = $('shelf'), books = S.today.books || [], wd = el.clientWidth;
+  const sig = books.length + ':' + wd + ':' + freshBook;
+  if (sig === shelfSig) return; shelfSig = sig;
+  const avail = Math.max(120, wd - 24 - 16), rows = []; let row = [], sum = 0;
+  books.forEach((b, i) => { if (row.length && sum + b.w + 3 > avail) { rows.push(row); row = []; sum = 0; } row.push(i); sum += b.w + 3; });
+  rows.push(row);
+  el.innerHTML = rows.map((r, ri) => `<div class="shelfrow${r.length ? '' : ' none'}">${r.length ? r.map(i => {
+    const b = books[i], [bg, fg] = BC[b.c % BC.length], name = esc(C.titles[b.t % C.titles.length]);
+    return `<span class="book${i === freshBook ? ' new' : ''}" title="${name}" style="--w:${b.w}px;--h:${b.h}px;--c:${bg};--t:${fg}">${name}</span>`;
+  }).join('') + (ri === rows.length - 1 ? '<span class="bookend"></span>' : '') : '<span class="empty">Finish a pomodoro to shelve a book.</span>'}</div>`).join('');
+  const n = books.length;
+  $('shelfcap').textContent = n ? `Today’s shelf: ${n} book${n > 1 ? 's' : ''}` : 'Today’s shelf';
+  el.setAttribute('aria-label', n ? `Today’s shelf, ${n} book${n > 1 ? 's' : ''}: ${books.map(b => C.titles[b.t % C.titles.length]).join(', ')}` : 'Today’s shelf, empty');
+  freshBook = -1; shelfSig = books.length + ':' + wd + ':-1';
+};
+
 /* ---- drawing ---- */
 const tom = done => `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10.5" fill="${done ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.5"/><path d="M16 9.5c-1.5-3-4.5-3.5-7-2.5 2 .8 3.6 1.8 4.6 2.8-2 .2-3.6 1.2-4.6 3 2.8.2 5-.8 7-2.6 2 1.8 4.2 2.8 7 2.6-1-1.8-2.6-2.8-4.6-3 1-1 2.6-2 4.6-2.8-2.5-1-5.5-.5-7 2.5z" fill="currentColor"/></svg>`;
 const statusText = () => {
   const full = S.left >= dur(S.mode);
-  if (S.mode === 'focus') return S.running ? 'Focusing. Allegedly.' : full ? fill('Ready when you are, {name}.') : 'Paused. We’ll pretend this didn’t happen.';
+  const sp = special();
+  if (S.mode === 'focus') return S.running ? 'Focusing. Allegedly.' : full ? fill(sp ? sp.hi : 'Ready when you are, {name}.') : 'Paused. We’ll pretend this didn’t happen.';
   if (S.mode === 'short') return S.running ? 'Short break. Stretch, hydrate, ignore the group chat.' : full ? 'Short break, whenever you’re ready.' : 'Break paused. Bold move.';
   return S.running ? 'Long break. One chapter. Fine, two.' : full ? 'Long break, whenever you’re ready.' : 'Long break paused. Interesting choice.';
 };
@@ -389,6 +509,8 @@ const draw = () => {
   if (S.running && l <= 0) { finish(); return; }
   const f = Math.max(0, Math.min(1, l / dur(S.mode)));
   $('time').textContent = fmt(l);
+  $('art').classList.toggle('hurry', S.running && l < Math.min(60000, dur(S.mode) * .3));
+  if (S.running && S.set.tick) { const sec = Math.ceil(l / 1000); if (sec !== lastSec) { lastSec = sec; tick(sec % 2); } }
   document.querySelectorAll('.wedge').forEach(w => { const p = +w.dataset.p; w.setAttribute('stroke-dasharray', (f * p).toFixed(2) + ' ' + p); });
   document.querySelectorAll('.hand').forEach(n => n.setAttribute('transform', `rotate(${(f * 360).toFixed(2)} 50 50)`));
   document.title = S.running ? `${fmt(l)} · ${S.mode === 'focus' ? 'Focus' : 'Break'}` : `Pomodoro for ${C.name}`;
@@ -402,9 +524,11 @@ const drawAll = () => {
   const e = S.set.every, n = Math.min(S.cycle, e);
   $('dots').innerHTML = [...Array(e).keys()].map(i => tom(i < n)).join('') +
     `<span>${S.mode === 'long' ? 'Full set.' : `${n} of ${e} before a long break`}</span>`;
-  if (S.today.d !== dkey()) S.today = {d: dkey(), n: 0};
+  if (S.today.d !== dkey()) S.today = {d: dkey(), n: 0, books: []};
+  S.today.books = S.today.books || [];
   const t = S.today.n;
   $('today').textContent = t ? `${t} pomodoro${t > 1 ? 's' : ''} today` : 'No pomodoros yet today';
+  drawShelf();
   draw();
 };
 
@@ -434,8 +558,12 @@ const finish = () => {
   S.running = false; clearInterval(iv); clearTimeout(to);
   chime();
   if (S.mode === 'focus') {
-    if (S.today.d !== dkey()) S.today = {d: dkey(), n: 0};
+    if (S.today.d !== dkey()) S.today = {d: dkey(), n: 0, books: []};
+    S.today.books = S.today.books || [];
     S.today.n++; S.cycle++;
+    S.total = (S.total || 0) + 1; S.mins = (S.mins || 0) + (demo ? 0 : S.set.focus);
+    S.today.books.push(newBook()); freshBook = S.today.books.length - 1;
+    notify('Pomodoro done', 'Your reward is waiting. It has fur.');
     const isSet = S.cycle >= S.set.every;
     setMode(isSet ? 'long' : 'short');
     if (S.set.autoBreak) begin();
@@ -443,6 +571,7 @@ const finish = () => {
   } else {
     setMode('focus');
     note = pick('back', C.back);
+    notify('Break’s over', fill('Back to it, {name}. The tomato waits for no one.'));
     if (S.set.autoFocus) begin();
   }
   save(); drawAll();
@@ -451,7 +580,7 @@ const finish = () => {
 /* ---- overlays ---- */
 const open = id => { lastFocus = document.activeElement; $(id).hidden = false; $(id).querySelector('.go').focus(); };
 const close = id => { $(id).hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); };
-let lastSet = false, ticket = 0;
+let lastSet = false, ticket = 0, cardLine = null;
 const fillCard = async pr => {
   const me = ++ticket;
   $('pic').innerHTML = '<p class="wait">Fetching a very good animal…</p>'; $('cap').textContent = ''; $('rline').textContent = '';
@@ -459,12 +588,17 @@ const fillCard = async pr => {
   const pic = $('pic'); pic.innerHTML = '';
   if (r.svg) pic.innerHTML = r.svg; else pic.appendChild(r.img);
   $('cap').textContent = r.caption || '';
-  $('rline').textContent = lastSet ? pick('set', C.set, r.kind) : pick('done', C.done, r.kind);
+  const line = cardLine ? fill(cardLine)
+    : r.kind === 'cat' ? fill(C.catLines[fromBag('catline', [...C.catLines.keys()])])
+    : lastSet ? pick('set', C.set, r.kind) : pick('done', C.done, r.kind);
+  $('rline').textContent = animal(line, r.kind); cardLine = null;
   save();
 };
 const reward = (isSet, preview) => {
-  const n = S.today.n || 1; lastSet = isSet;
+  const n = S.today.n || 1, sp = special(); lastSet = isSet; cardLine = null;
   $('rk').textContent = isSet ? `Pomodoro ${n} of the day. Full set.` : `Pomodoro ${n} of the day`;
+  if (!preview && C.miles[S.total]) { cardLine = C.miles[S.total]; $('rk').textContent = `Milestone: pomodoro #${S.total}`; }
+  else if (!preview && sp && S.sday !== dkey()) { cardLine = sp.line; S.sday = dkey(); }
   $('rgo').textContent = preview ? 'Nice' : S.running ? 'Close' : isSet ? 'Start long break' : 'Start break';
   $('rgo').dataset.preview = preview ? '1' : '';
   const pr = next || getReward(); next = null;
@@ -473,8 +607,9 @@ const reward = (isSet, preview) => {
 
 /* ---- settings ---- */
 const nums = [['s-focus', 'focus', 1, 120], ['s-short', 'short', 1, 60], ['s-long', 'long', 1, 90], ['s-every', 'every', 2, 10]];
-const chks = [['s-sound', 'sound'], ['s-ab', 'autoBreak'], ['s-af', 'autoFocus']];
+const chks = [['s-sound', 'sound'], ['s-ab', 'autoBreak'], ['s-af', 'autoFocus'], ['s-tick', 'tick'], ['s-notify', 'notify']];
 const fillSettings = () => {
+  $('s-bday').value = S.set.bday ? '2000-' + S.set.bday : ''; $('s-cat').value = S.set.cat || '';
   nums.forEach(([id, k]) => $(id).value = S.set[k]);
   chks.forEach(([id, k]) => $(id).checked = !!S.set[k]);
 };
@@ -485,7 +620,16 @@ nums.forEach(([id, k, lo, hi]) => $(id).addEventListener('change', e => {
   if (k === S.mode && !S.running) S.left = dur(k);
   save(); drawAll();
 }));
-chks.forEach(([id, k]) => $(id).addEventListener('change', e => { S.set[k] = e.target.checked; save(); }));
+chks.forEach(([id, k]) => k !== 'notify' && $(id).addEventListener('change', e => { S.set[k] = e.target.checked; if (k === 'tick' && S.set.tick) unlock(); save(); }));
+$('s-bday').addEventListener('change', e => { S.set.bday = /^\d{4}-\d\d-\d\d$/.test(e.target.value) ? e.target.value.slice(5) : ''; save(); drawAll(); });
+$('s-cat').addEventListener('change', e => { S.set.cat = e.target.value.trim().slice(0, 30); save(); });
+$('s-notify').addEventListener('change', e => {
+  const box = e.target;
+  if (!box.checked) { S.set.notify = false; save(); return; }
+  const done = ok => { S.set.notify = ok; box.checked = ok; if (!ok) { note = 'This browser won’t allow notifications here.'; drawAll(); } save(); };
+  try { if (!('Notification' in window)) return done(false); Notification.requestPermission().then(p => done(p === 'granted'), () => done(false)); }
+  catch (err) { done(false); }
+});
 
 /* ---- events ---- */
 $('go').addEventListener('click', toggle);
@@ -493,7 +637,7 @@ $('reset').addEventListener('click', () => { S.running = false; S.left = dur(S.m
 $('skip').addEventListener('click', () => { setMode(S.mode === 'focus' ? 'short' : 'focus'); save(); drawAll(); });
 document.querySelectorAll('.modes button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== S.mode) { setMode(b.dataset.m); save(); drawAll(); } }));
 $('rgo').addEventListener('click', () => { close('reward'); if (!$('rgo').dataset.preview && !S.running) begin(); });
-$('more').addEventListener('click', () => fillCard(getReward()));
+$('more').addEventListener('click', () => { cardLine = null; fillCard(getReward()); });
 $('rclose').addEventListener('click', () => close('reward'));
 $('unwrap').addEventListener('click', () => { S.seen = true; save(); close('gift'); });
 $('again').addEventListener('click', () => open('gift'));
@@ -505,10 +649,16 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space' && !e.repeat && !modal && !/INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)) { e.preventDefault(); toggle(); }
 });
 document.addEventListener('visibilitychange', draw);
+const blink = () => {
+  if (S.mode === 'focus' && !document.hidden && !quiet()) { $('art').classList.add('blink'); setTimeout(() => $('art').classList.remove('blink'), 140); }
+  setTimeout(blink, 3500 + Math.random() * 5500);
+};
+setTimeout(blink, 2500);
+if (window.ResizeObserver) { const shelfRO = new ResizeObserver(() => drawShelf()); shelfRO.observe($('shelf')); }
 const setDemo = on => {
   if (on === demo) return;
   if (!on) { const st = load(); S = {...S, ...st, set: {...DEF, ...(st.set || {})}}; }   // back to the real, saved state
-  demo = on; S.running = false; S.left = dur(S.mode); note = ''; run();
+  demo = on; S.running = false; S.left = dur(S.mode); note = ''; shelfSig = ''; run();
   $('demo').hidden = !demo; $('speed').textContent = demo ? 'Back to real speed' : 'Try it at 10-second speed';
   drawAll();
 };
@@ -519,6 +669,7 @@ addEventListener('hashchange', () => setDemo(location.hash === '#demo'));
 const start = d => {
   const st = d && d.mode ? d : load();
   S = {...S, ...st, set: {...DEF, ...(st.set || {})}};
+  S.today = {d: '', n: 0, books: [], ...(S.today || {})}; S.today.books = S.today.books || [];
   $('title').textContent = `${C.name}’s pomodoro`;
   $('gh').textContent = `For ${C.name}`;
   $('note').textContent = C.note;
