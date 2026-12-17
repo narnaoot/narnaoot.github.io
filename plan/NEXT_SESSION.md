@@ -10,6 +10,12 @@
 
 Also still open, lower priority: the Home career line ("Apple 7 yrs · Consulting 2 · Elegrity 3 · eBay 1.5 — now SFMTA") omits Trust for Public Land (2000–2005). iCloud vs. iTunes — LinkedIn describes the outage-tracking system as iCloud, while the Work case study and Home teaser tell it as "Making iTunes' crashes countable" (confirm which is intended). The older copy-cliché list (below) is still paused.
 
+### DONE ✅ — `kimrules/` gift page (Dec 17)
+- New unlisted page at **n4bil.com/kimrules**: a pomodoro timer for Kim (Christmas gift). Built in a Claude chat and added here as a self-contained folder; not in the nav, `noindex`.
+- Cat clock art made with another AI, split into layers here: the pendulum was replaced with a drawn black tail that swings, pupils move side to side, and the painted hands were removed so a countdown wedge + hand sit on the face.
+- Rewards: random dogs from the Dog CEO API (curated breed list) and baby goats (~25%) hotlinked from Unsplash/Pexels; falls back to cartoon placeholder pups offline. Dry jokes tuned to Kim (nurse, bookworm, has a cat). Timer state + today's count live in her browser's localStorage.
+- To test without waiting: `n4bil.com/kimrules/#demo` (10-second focus, 5-second breaks, nothing saved).
+
 ### DONE ✅ — Visual AI-cliché passes + KPI panel (Sep 30)
 The design rules that came out of these passes are recorded in `README.md` → "Design guardrails" (and summarized in `CLAUDE.md`), so future work doesn't reintroduce them.
 - **Refactor (#105):** second shared-stylesheet pass — footer, note-page hero/back link, Tableau styles, and the Cleo line moved into `css/styles.css`; verified pixel-identical.

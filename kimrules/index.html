@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro for Kim</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#cf3426;--ink:#fffaf2;--deep:#cf3426;--soft:rgba(255,250,242,.8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;transition:background-color .6s,color .6s}
+body[data-mode=short]{--bg:#8fd3c1;--ink:#13201c;--deep:#23806b;--soft:rgba(19,32,28,.75)}
+body[data-mode=long]{--bg:#ffc93c;--ink:#1d1606;--deep:#c27c00;--soft:rgba(29,22,6,.75)}
+h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="focus">
+
+<style>
+.draft{margin:0;padding:10px max(4vw,16px);background:rgba(0,0,0,.18);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.draft[hidden]{display:none}
+.draft button{background:none;border:0;color:inherit;text-decoration:underline;padding:6px 0;font-size:14px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 0}
+header h1{font-size:clamp(34px,5vw,50px)}
+#today{margin:0;color:var(--soft);font-weight:500}
+</style>
+<p class="draft" id="draft"><span>Draft: real dogs and baby goats load on your own site; this preview shows placeholder pups.</span><button id="peek">Preview the reward card</button><button id="peekgift">Preview the gift note</button><button id="speed">Try it at 10-second speed</button></p>
+<header><h1 id="title">Kim’s pomodoro</h1><p id="today">No pomodoros yet today</p></header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:16px max(4vw,16px) 28px;display:grid;gap:20px 48px;align-items:center}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100vh - 190px)}}
+.art{width:min(100%,300px,25vh);margin:0 auto;position:relative}
+@media(min-width:760px){.art{width:min(100%,380px,44vh)}}
+.art svg{display:block;width:100%;height:auto}
+.layers{position:relative}
+.layers img{display:block;width:100%;height:auto}
+.layers .tail,.layers .eyes{position:absolute;inset:0;width:100%;height:100%}
+.layers .face{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%)}
+.pend{transform-box:view-box;transform-origin:120px 150px}
+.wedge{transition:stroke .6s}
+@keyframes swing{from{transform:rotate(calc(var(--sw,12) * -1deg))}to{transform:rotate(calc(var(--sw,12) * 1deg))}}
+@keyframes look{from{transform:translateX(calc(var(--es,2) * -1%))}to{transform:translateX(calc(var(--es,2) * 1%))}}
+.ticking .pend,.ticking .tail{animation:swing 1s ease-in-out infinite alternate}
+.ticking .eyes{animation:look 1s ease-in-out infinite alternate}
+.panel{display:grid;gap:18px;justify-items:start}
+@media(max-width:759px){.panel{justify-items:center;text-align:center}}
+.modes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px;border-radius:999px;background:rgba(0,0,0,.13)}
+.modes button{border:0;background:none;color:var(--ink);padding:8px 16px;min-height:44px;border-radius:999px;font-weight:600;font-size:16px}
+.modes button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.time{font-weight:700;font-size:clamp(80px,13vw,136px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.status{margin:0;font-size:18px;color:var(--soft);min-height:1.6em;max-width:32ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:inherit}
+.go{min-width:150px;min-height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-size:20px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ghost{min-height:56px;padding:0 20px;border:2px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font-weight:600;font-size:16px}
+.dots{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:inherit;color:var(--ink)}
+.dots svg{width:28px;height:28px}
+.dots span{color:var(--soft);font-size:15px}
+.demo{margin:0;padding:6px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600}
+.demo[hidden]{display:none}
+</style>
+<main>
+  <div class="art" id="art"></div>
+  <section class="panel">
+    <div class="modes" role="tablist" aria-label="Timer mode">
+      <button role="tab" id="m-focus" data-m="focus" aria-selected="true">Focus</button>
+      <button role="tab" id="m-short" data-m="short" aria-selected="false">Short break</button>
+      <button role="tab" id="m-long" data-m="long" aria-selected="false">Long break</button>
+    </div>
+    <div class="time" id="time" role="timer">25:00</div>
+    <p class="status" id="status">Ready when you are, Kim.</p>
+    <div class="row">
+      <button class="go" id="go">Start</button>
+      <button class="ghost" id="reset">Reset</button>
+      <button class="ghost" id="skip">Skip</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <p class="demo" id="demo" hidden>Demo speed: 10-second focus, 5-second breaks. Nothing is saved.</p>
+  </section>
+</main>
+
+<style>
+.foot{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 36px;display:grid;gap:14px}
+details{border-top:2px solid rgba(0,0,0,.15);padding-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;padding:8px 0 6px}
+.set label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.set input[type=number]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#1c1917;width:100%}
+.set .chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px}
+.set .chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}
+.credit{margin:0;color:var(--soft);font-size:15px}
+.credit button{background:none;border:0;color:var(--ink);text-decoration:underline;padding:8px 0;font-size:15px}
+</style>
+<section class="foot">
+  <details>
+    <summary>Settings</summary>
+    <div class="set">
+      <label>Focus, minutes<input type="number" id="s-focus" min="1" max="120" inputmode="numeric"></label>
+      <label>Short break, minutes<input type="number" id="s-short" min="1" max="60" inputmode="numeric"></label>
+      <label>Long break, minutes<input type="number" id="s-long" min="1" max="90" inputmode="numeric"></label>
+      <label>Long break after<input type="number" id="s-every" min="2" max="10" inputmode="numeric"></label>
+      <label class="chk"><input type="checkbox" id="s-sound">Chime when time’s up</label>
+      <label class="chk"><input type="checkbox" id="s-ab">Start breaks automatically</label>
+      <label class="chk"><input type="checkbox" id="s-af">Start focus automatically</label>
+    </div>
+  </details>
+  <p class="credit"><span id="credit">Made by Nabil, who learned this from you.</span> <button id="again">Read the card again</button></p>
+</section>
+
+<style>
+.veil{position:fixed;inset:0;background:rgba(24,14,10,.62);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.veil[hidden]{display:none}
+.card{--ink:#1c1917;--soft:#57534e;background:#fffaf2;color:#1c1917;border-radius:24px;width:min(100%,460px);padding:20px;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.pic{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#f1e4d3}
+.pic{display:grid;place-items:center}
+.pic img,.pic svg{width:100%;height:100%;object-fit:cover;display:block}
+.wait{margin:0;color:var(--soft);font-size:15px}
+.cap{margin:-6px 0 0;font-size:14px;color:var(--soft)}
+.kicker{margin:0;font-weight:600;color:#b42b1f;font-size:15px}
+.line{margin:0;font-size:22px;line-height:1.3;font-weight:600}
+.card .row{justify-content:flex-start}
+.card .go{background:#1c1917;color:#fffaf2}
+.card .ghost{border-color:#1c1917;color:#1c1917}
+.gift h2{font-size:clamp(40px,9vw,56px);color:#b42b1f}
+.gift .ribbon{height:14px;margin:-20px -20px 4px;border-radius:24px 24px 0 0;background:repeating-linear-gradient(-45deg,#cf3426 0 14px,#fffaf2 14px 22px)}
+.gift p{margin:0;font-size:18px}
+.gift .sig{font-weight:600}
+</style>
+<div class="veil" id="gift" hidden>
+  <div class="card gift" role="dialog" aria-modal="true" aria-labelledby="gh">
+    <div class="ribbon"></div>
+    <p class="kicker">Merry Christmas</p>
+    <h2 id="gh">For Kim</h2>
+    <p id="note">Years ago you taught me the pomodoro method. I’ve used it ever since, with mixed but real results. So here’s one of your own. It pays in dogs.</p>
+    <p class="sig" id="sig">— Nabil</p>
+    <div class="row"><button class="go" id="unwrap">Unwrap it</button></div>
+  </div>
+</div>
+<div class="veil" id="reward" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="rline">
+    <div class="pic" id="pic"></div>
+    <p class="cap" id="cap"></p>
+    <p class="kicker" id="rk">Pomodoro done</p>
+    <p class="line" id="rline"></p>
+    <div class="row"><button class="go" id="rgo">Start break</button><button class="ghost" id="more">Another, please</button><button class="ghost" id="rclose">Later</button></div>
+  </div>
+</div>
+
+<script>
+{
+/* ============ PERSONALIZE HERE ============ */
+const C = {
+  name: 'Kim',           // her name
+  gifter: 'Nabil',       // your name
+  draft: false,          // true shows the preview bar
+  note: 'Years ago you taught me the pomodoro method. I’ve used it ever since, with mixed but real results. So here’s one of your own. It pays in dogs.',
+  // Rewards. Online sources work on your own site; inside the Claude preview they fall back to placeholder pups.
+  online: true,
+  goatChance: 0.25,      // share of rewards that are a baby goat instead of a dog
+  // Dog CEO (dog.ceo): free, no key. Breeds to draw from; an unknown name falls back to any breed.
+  breeds: ['retriever/golden','labrador','pembroke','corgi/cardigan','samoyed','shiba','husky','beagle','pug',
+    'frise/bichon','poodle/toy','pomeranian','collie/border','dachshund','maltese','havanese','spaniel/blenheim',
+    'spaniel/cocker','mountain/bernese','newfoundland','papillon','terrier/westhighland','bulldog/french',
+    'australian/shepherd','keeshond','sheepdog/shetland','malamute','cockapoo'],
+  // Baby goats, free-to-use photos from Unsplash and Pexels
+  goats: [
+    ...['photo-1646378201390-e11b6ad7b2e9','photo-1642776186528-e23c5028a86f','photo-1763942466680-c12ab4aa960b',
+        'photo-1514753910521-3dc1645aa97e','photo-1608237652484-b478fac3bf7c','photo-1507184915978-447ac6ab3ecb',
+        'photo-1584844491721-5ba80ab07121']
+      .map(id => ({src: `https://images.unsplash.com/${id}?w=900&q=80&auto=format&fit=crop`, via: 'Unsplash'})),
+    ...[30061961, 9733333, 19911949, 32622493, 17124279, 18116300, 15545213, 15545218, 12035402, 26842300, 31615342]
+      .map(id => ({src: `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`, via: 'Pexels'}))
+  ],
+  // Your own photos, used when the online ones can't load: {src:'dogs/biscuit.jpg', caption:'Biscuit, unpaid intern'}
+  dogs: [],
+  dogCaps: ['{breed}, reporting for duty.', '{breed}. Triaged as: very good.', 'One (1) {breed}, as prescribed.', '{breed}, on call.'],
+  goatCaps: ['Baby goat. Not a dog. Nobody could stop it.', 'Baby goat, covering the dog’s shift.', 'Baby goat. Condition: extremely stable.'],
+  // Clock art: transparent PNG layers, all exported at the same canvas size.
+  // Leave body empty to use the built-in clock.
+  clock: {
+    body: 'clock/body.png', tail: 'clock/tail.png', eyes: 'clock/eyes.png',
+    tailPivot: '49.91% 72.66%', // where the tail attaches, as % of the image
+    swing: 11,                  // tail swing, degrees
+    eyeShift: 1.7,              // eye travel, % of width
+    face: {x:49.91, y:53.71, d:24.67} // countdown wedge on the clock face (% of width/height)
+  },
+  // Lines starting D: are dog-only, G: baby-goat-only; {animal} becomes "dog" or "baby goat".
+  done: [
+    '{min} minutes of actual focus. In this economy?',
+    'This {animal} has been briefed on your pomodoro and is moderately impressed.',
+    'Nobody hands out medals for this, so here’s a {animal}.',
+    'D:The dog has no idea what you just did. It’s proud of you anyway. That’s the whole deal with dogs.',
+    'Focus: done. To-be-read pile: still enormous. This {animal}: excellent.',
+    'You taught {gifter} this method years ago. Nice to see you still do the reading.',
+    'Pomodoro complete. If it isn’t charted, it didn’t happen. Consider this charted.',
+    'Vitals: focused. Prognosis: one good {animal}.',
+    'D:This dog has never read a book. It respects that you’ve read all of them.',
+    'G:This baby goat has never read a book, but it would happily eat one. Guard your shelves.',
+    'D:Your reward is a dog-eared page. The pun was the dog’s idea.',
+    'You tell everyone else to take their breaks, {name}. Your turn.',
+    'Statistically, this {animal} is the least demanding patient you’ll see all week.',
+    '{min} minutes without checking your phone. Allegedly. The {animal} won’t tell.',
+    'Reward unlocked: one (1) {animal}. No cash value. Non-transferable.',
+    'You did the work. The {animal} did nothing. You’re both doing great.',
+    'Another one done. At this rate you’ll be insufferable by Friday.',
+    'Your cat has been told you’re looking at a {animal}. Your cat is pretending not to care.',
+    'D:The clock is a cat. The reward is a dog. Nobody here is happy about the arrangement except you.',
+    'G:The dog was busy. Please accept this baby goat.',
+    'G:Plot twist: baby goat. You’re welcome.',
+    'G:Your focus has been rewarded with a baby goat. Those are the rules. Nobody wrote the rules.'
+  ],
+  set: [
+    'That’s a full set, {name}. Take the long break. The {animal} insists.',
+    '{every} in a row. Even the {animal} is a little intimidated.',
+    'Full set. You may now be smug for exactly {long} minutes.',
+    'Long break, as ordered. Hydrate. Yes, you, the one who tells everyone else to hydrate.',
+    'Full set. Go read a chapter that isn’t for anything.'
+  ],
+  back: [
+    'Break’s over. The dog believes in you. The dog believes in everyone, but still.',
+    'Break’s done. Act refreshed.',
+    'Bookmark it. Break’s over.',
+    'Back to it. The tomato waits for no one.'
+  ]
+};
+/* ========================================== */
+
+const $ = id => document.getElementById(id);
+const KEY = 'pomodoro-gift-v1';
+const DEF = {focus:25, short:5, long:15, every:4, sound:true, autoBreak:false, autoFocus:false};
+let S = {mode:'focus', running:false, endAt:0, left:DEF.focus*60000, cycle:0, today:{d:'', n:0}, set:{...DEF}, bag:[], lb:{}, seen:false};
+let iv = 0, to = 0, note = '', ac = null, lastFocus = null;
+
+const fill = s => s.replaceAll('{name}', C.name).replaceAll('{gifter}', C.gifter)
+  .replaceAll('{min}', S.set.focus).replaceAll('{every}', S.set.every).replaceAll('{long}', S.set.long);
+let demo = location.hash === '#demo';
+const DEMO = {focus: 10, short: 5, long: 8};   // seconds, for previewing
+const dur = m => demo ? DEMO[m] * 1000 : S.set[m] * 60000;
+const left = () => S.running ? S.endAt - Date.now() : S.left;
+const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const dkey = () => { const t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const save = () => { if (demo) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const shuffle = n => [...Array(n).keys()].sort(() => Math.random() - .5);
+
+/* ---- built-in clock (stand-in until the real art arrives) ---- */
+const P1 = 2 * Math.PI * 36, P2 = 2 * Math.PI * 25;
+const ticks = [...Array(12).keys()].map(i => {
+  const a = i * Math.PI / 6, r1 = i % 3 ? 78 : 73, r2 = 84;
+  const x = r => (120 + Math.sin(a) * r).toFixed(1), y = r => (120 - Math.cos(a) * r).toFixed(1);
+  return `<line x1="${x(r1)}" y1="${y(r1)}" x2="${x(r2)}" y2="${y(r2)}" stroke="#2a2522" stroke-width="${i % 3 ? 3 : 5}" stroke-linecap="round"/>`;
+}).join('');
+const clockSVG = `<svg viewBox="0 0 240 330" role="img" aria-label="Wall clock; the coloured wedge is the time left">
+<defs><linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8f8f8f"/></linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cc"/><stop offset="1" stop-color="#b0852a"/></linearGradient></defs>
+<g class="pend"><rect x="116" y="150" width="8" height="142" rx="4" fill="#2a2522"/><circle cx="120" cy="292" r="25" fill="url(#brass)" stroke="#2a2522" stroke-width="4"/></g>
+<circle cx="128" cy="128" r="104" fill="rgba(0,0,0,.18)"/>
+<circle cx="120" cy="120" r="104" fill="url(#chrome)"/>
+<circle cx="120" cy="120" r="93" fill="#2a2522"/>
+<circle cx="120" cy="120" r="87" fill="#fffaf0"/>
+<circle class="wedge" data-p="${P1}" cx="120" cy="120" r="36" fill="none" style="stroke:var(--deep)" stroke-width="72" stroke-dasharray="${P1} ${P1}" transform="rotate(-90 120 120)"/>
+${ticks}
+<circle cx="120" cy="120" r="9" fill="#2a2522"/>
+</svg>`;
+
+const buildArt = () => {
+  const k = C.clock;
+  $('art').innerHTML = k.body ? `<div class="layers" style="--sw:${k.swing};--es:${k.eyeShift}">
+    ${k.tail ? `<img class="tail" src="${k.tail}" alt="" style="transform-origin:${k.tailPivot}">` : ''}
+    <img class="body" src="${k.body}" alt="Black cat clock">
+    ${k.eyes ? `<img class="eyes" src="${k.eyes}" alt="">` : ''}
+    ${k.face ? `<div class="face" style="left:${k.face.x}%;top:${k.face.y}%;width:${k.face.d}%"><svg viewBox="0 0 100 100"><circle class="wedge" data-p="${P2}" cx="50" cy="50" r="25" fill="none" style="stroke:var(--deep)" stroke-width="50" stroke-dasharray="${P2} ${P2}" transform="rotate(-90 50 50)" opacity=".88"/><line class="hand" x1="50" y1="50" x2="50" y2="3" stroke="#1c1917" stroke-width="3.4" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="#1c1917"/><circle cx="50" cy="50" r="2.2" fill="#d6d6d6"/></svg></div>` : ''}
+  </div>` : clockSVG;
+};
+
+/* ---- placeholder pups ---- */
+const pup = (bg, fur, ear, patch, tongue) => `<svg viewBox="0 0 400 300" role="img" aria-label="Placeholder cartoon dog">
+<rect width="400" height="300" fill="${bg}"/>
+<ellipse cx="118" cy="140" rx="38" ry="76" fill="${ear}" transform="rotate(22 118 140)"/>
+<ellipse cx="282" cy="140" rx="38" ry="76" fill="${ear}" transform="rotate(-22 282 140)"/>
+<ellipse cx="200" cy="152" rx="100" ry="94" fill="${fur}"/>
+${patch ? `<ellipse cx="158" cy="128" rx="32" ry="27" fill="${ear}"/>` : ''}
+<circle cx="132" cy="182" r="13" fill="#f29a9a" opacity=".55"/><circle cx="268" cy="182" r="13" fill="#f29a9a" opacity=".55"/>
+<ellipse cx="200" cy="198" rx="56" ry="42" fill="#fff6ea"/>
+<circle cx="158" cy="132" r="13" fill="#1c1917"/><circle cx="242" cy="132" r="13" fill="#1c1917"/>
+<circle cx="162" cy="127" r="4.5" fill="#fff"/><circle cx="246" cy="127" r="4.5" fill="#fff"/>
+<ellipse cx="200" cy="178" rx="18" ry="12" fill="#1c1917"/>
+${tongue ? `<path d="M189 206h22v16a11 11 0 0 1-22 0z" fill="#ef7b8c"/>` : ''}
+<path d="M200 190v14M200 204c-8 10-20 10-26 2M200 204c8 10 20 10 26 2" stroke="#1c1917" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>`;
+const SAMPLE = [
+  ['#ffe3a3', '#e8a64a', '#b8732a', false, true],
+  ['#cdeaf2', '#f3ece2', '#2b2b2b', true, false],
+  ['#f6cfd6', '#8a5a3c', '#5c3a25', false, true],
+  ['#dfe8c8', '#9aa3ad', '#646c75', true, true]
+].map((a, i) => ({svg: pup(...a), caption: `Placeholder pup ${i + 1} of 4. On your site, this is a real dog.`}));
+
+/* bag-shuffled picks, so nothing repeats until everything has had a turn */
+const fromBag = (k, good) => {
+  S.lb = S.lb || {};
+  let b = (S.lb[k] || []).filter(i => good.includes(i));
+  if (!b.length) b = good.slice().sort(() => Math.random() - .5);
+  const i = b.shift(); S.lb[k] = b; return i;
+};
+const pick = (k, arr, kind = 'dog') => {
+  const tag = kind === 'goat' ? 'G' : 'D';
+  const good = [...arr.keys()].filter(i => !/^[DG]:/.test(arr[i]) || arr[i][0] === tag);
+  const line = arr[fromBag(k, good)].replace(/^[DG]:/, '');
+  return fill(line).replaceAll('{animal}', kind === 'goat' ? 'baby goat' : 'dog');
+};
+
+/* ---- rewards: dogs from Dog CEO, baby goats from Unsplash/Pexels, local fallback ---- */
+const NAMES = {'retriever-golden':'Golden retriever','frise-bichon':'Bichon frise','mountain-bernese':'Bernese mountain dog',
+  'spaniel-blenheim':'Cavalier King Charles spaniel','terrier-westhighland':'West Highland terrier','bulldog-french':'French bulldog',
+  'australian-shepherd':'Australian shepherd','sheepdog-shetland':'Shetland sheepdog','collie-border':'Border collie',
+  'corgi-cardigan':'Cardigan corgi','pembroke':'Pembroke Welsh corgi','germanshepherd':'German shepherd','stbernard':'St. Bernard',
+  'shihtzu':'Shih tzu','cotondetulear':'Coton de Tulear','mexicanhairless':'Mexican hairless'};
+const breedName = url => {
+  const m = /breeds\/([^/]+)\//.exec(url); if (!m) return 'Good dog';
+  if (NAMES[m[1]]) return NAMES[m[1]];
+  const p = m[1].split('-'), t = p.length > 1 ? p.slice(1).join(' ') + ' ' + p[0] : p[0];
+  return t[0].toUpperCase() + t.slice(1);
+};
+const timed = (pr, ms) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+const getJSON = u => timed(fetch(u).then(r => r.json()), 4000);
+const loadImg = src => timed(new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }), 7000);
+const getDog = async () => {
+  const b = C.breeds[Math.floor(Math.random() * C.breeds.length)];
+  let j = b ? await getJSON(`https://dog.ceo/api/breed/${b}/images/random`).catch(() => null) : null;
+  if (!j || j.status !== 'success') j = await getJSON('https://dog.ceo/api/breeds/image/random');
+  const breed = breedName(j.message), img = await loadImg(j.message);
+  img.alt = `A ${breed.toLowerCase()}`;
+  return {kind: 'dog', img, caption: pick('dcap', C.dogCaps).replaceAll('{breed}', breed)};
+};
+const getGoat = async () => {
+  const g = C.goats[fromBag('goat', [...C.goats.keys()])], img = await loadImg(g.src);
+  img.alt = 'A baby goat';
+  return {kind: 'goat', img, caption: `${pick('gcap', C.goatCaps, 'goat')} Photo via ${g.via}.`};
+};
+const getLocal = () => {
+  const list = C.dogs.length ? C.dogs : SAMPLE, d = list[fromBag('local', [...list.keys()])];
+  if (d.svg) return {kind: 'dog', svg: d.svg, caption: d.caption};
+  const img = new Image(); img.src = d.src; img.alt = d.caption || 'A very good dog';
+  return {kind: 'dog', img, caption: d.caption || ''};
+};
+const getReward = async () => {
+  if (C.online) {
+    try { return (C.goats.length && Math.random() < C.goatChance) ? await getGoat() : await getDog(); }
+    catch (e) { try { return await getDog(); } catch (e2) {} }
+  }
+  return getLocal();
+};
+let next = null;
+const prefetch = () => { if (!next) next = getReward(); };
+
+/* ---- sound ---- */
+const unlock = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch (e) { ac = null; } };
+const chime = () => {
+  if (!S.set.sound || !ac) return;
+  try {
+    const t = ac.currentTime;
+    [784, 988, 1319].forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), s = t + i * .18;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.25, s + .02); g.gain.exponentialRampToValueAtTime(.0001, s + 1.2);
+      o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + 1.3);
+    });
+  } catch (e) {}
+};
+
+/* ---- drawing ---- */
+const tom = done => `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10.5" fill="${done ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.5"/><path d="M16 9.5c-1.5-3-4.5-3.5-7-2.5 2 .8 3.6 1.8 4.6 2.8-2 .2-3.6 1.2-4.6 3 2.8.2 5-.8 7-2.6 2 1.8 4.2 2.8 7 2.6-1-1.8-2.6-2.8-4.6-3 1-1 2.6-2 4.6-2.8-2.5-1-5.5-.5-7 2.5z" fill="currentColor"/></svg>`;
+const statusText = () => {
+  const full = S.left >= dur(S.mode);
+  if (S.mode === 'focus') return S.running ? 'Focusing. Allegedly.' : full ? fill('Ready when you are, {name}.') : 'Paused. We’ll pretend this didn’t happen.';
+  if (S.mode === 'short') return S.running ? 'Short break. Stretch, hydrate, ignore the group chat.' : full ? 'Short break, whenever you’re ready.' : 'Break paused. Bold move.';
+  return S.running ? 'Long break. One chapter. Fine, two.' : full ? 'Long break, whenever you’re ready.' : 'Long break paused. Interesting choice.';
+};
+const draw = () => {
+  const l = left();
+  if (S.running && l <= 0) { finish(); return; }
+  const f = Math.max(0, Math.min(1, l / dur(S.mode)));
+  $('time').textContent = fmt(l);
+  document.querySelectorAll('.wedge').forEach(w => { const p = +w.dataset.p; w.setAttribute('stroke-dasharray', (f * p).toFixed(2) + ' ' + p); });
+  document.querySelectorAll('.hand').forEach(n => n.setAttribute('transform', `rotate(${(f * 360).toFixed(2)} 50 50)`));
+  document.title = S.running ? `${fmt(l)} · ${S.mode === 'focus' ? 'Focus' : 'Break'}` : `Pomodoro for ${C.name}`;
+};
+const drawAll = () => {
+  document.body.dataset.mode = S.mode;
+  document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === S.mode));
+  $('go').textContent = S.running ? 'Pause' : S.left < dur(S.mode) ? 'Resume' : 'Start';
+  $('status').textContent = note || statusText();
+  $('art').classList.toggle('ticking', S.running);
+  const e = S.set.every, n = Math.min(S.cycle, e);
+  $('dots').innerHTML = [...Array(e).keys()].map(i => tom(i < n)).join('') +
+    `<span>${S.mode === 'long' ? 'Full set.' : `${n} of ${e} before a long break`}</span>`;
+  if (S.today.d !== dkey()) S.today = {d: dkey(), n: 0};
+  const t = S.today.n;
+  $('today').textContent = t ? `${t} pomodoro${t > 1 ? 's' : ''} today` : 'No pomodoros yet today';
+  draw();
+};
+
+/* ---- timer ---- */
+const run = () => {
+  clearInterval(iv); clearTimeout(to);
+  if (!S.running) return;
+  iv = setInterval(draw, 250);
+  to = setTimeout(() => { if (left() <= 0) finish(); else run(); }, Math.max(0, left()) + 30);
+};
+const setMode = m => {
+  S.mode = m; S.running = false; S.left = dur(m); note = '';
+  if (m === 'focus' && S.cycle >= S.set.every) S.cycle = 0;
+  run();
+};
+const begin = () => {
+  unlock();
+  if (S.left <= 0) S.left = dur(S.mode);
+  S.endAt = Date.now() + S.left; S.running = true; note = '';
+  if (S.mode === 'focus') prefetch();
+  run(); save(); drawAll();
+};
+const pause = () => { S.left = Math.max(0, S.endAt - Date.now()); S.running = false; run(); save(); drawAll(); };
+const toggle = () => S.running ? pause() : begin();
+const finish = () => {
+  if (!S.running) return;
+  S.running = false; clearInterval(iv); clearTimeout(to);
+  chime();
+  if (S.mode === 'focus') {
+    if (S.today.d !== dkey()) S.today = {d: dkey(), n: 0};
+    S.today.n++; S.cycle++;
+    const isSet = S.cycle >= S.set.every;
+    setMode(isSet ? 'long' : 'short');
+    if (S.set.autoBreak) begin();
+    reward(isSet);
+  } else {
+    setMode('focus');
+    note = pick('back', C.back);
+    if (S.set.autoFocus) begin();
+  }
+  save(); drawAll();
+};
+
+/* ---- overlays ---- */
+const open = id => { lastFocus = document.activeElement; $(id).hidden = false; $(id).querySelector('.go').focus(); };
+const close = id => { $(id).hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); };
+let lastSet = false, ticket = 0;
+const fillCard = async pr => {
+  const me = ++ticket;
+  $('pic').innerHTML = '<p class="wait">Fetching a very good animal…</p>'; $('cap').textContent = ''; $('rline').textContent = '';
+  const r = await pr; if (me !== ticket) return;
+  const pic = $('pic'); pic.innerHTML = '';
+  if (r.svg) pic.innerHTML = r.svg; else pic.appendChild(r.img);
+  $('cap').textContent = r.caption || '';
+  $('rline').textContent = lastSet ? pick('set', C.set, r.kind) : pick('done', C.done, r.kind);
+  save();
+};
+const reward = (isSet, preview) => {
+  const n = S.today.n || 1; lastSet = isSet;
+  $('rk').textContent = isSet ? `Pomodoro ${n} of the day. Full set.` : `Pomodoro ${n} of the day`;
+  $('rgo').textContent = preview ? 'Nice' : S.running ? 'Close' : isSet ? 'Start long break' : 'Start break';
+  $('rgo').dataset.preview = preview ? '1' : '';
+  const pr = next || getReward(); next = null;
+  open('reward'); fillCard(pr);
+};
+
+/* ---- settings ---- */
+const nums = [['s-focus', 'focus', 1, 120], ['s-short', 'short', 1, 60], ['s-long', 'long', 1, 90], ['s-every', 'every', 2, 10]];
+const chks = [['s-sound', 'sound'], ['s-ab', 'autoBreak'], ['s-af', 'autoFocus']];
+const fillSettings = () => {
+  nums.forEach(([id, k]) => $(id).value = S.set[k]);
+  chks.forEach(([id, k]) => $(id).checked = !!S.set[k]);
+};
+nums.forEach(([id, k, lo, hi]) => $(id).addEventListener('change', e => {
+  const v = Math.round(+e.target.value);
+  S.set[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : DEF[k];
+  e.target.value = S.set[k];
+  if (k === S.mode && !S.running) S.left = dur(k);
+  save(); drawAll();
+}));
+chks.forEach(([id, k]) => $(id).addEventListener('change', e => { S.set[k] = e.target.checked; save(); }));
+
+/* ---- events ---- */
+$('go').addEventListener('click', toggle);
+$('reset').addEventListener('click', () => { S.running = false; S.left = dur(S.mode); note = ''; run(); save(); drawAll(); });
+$('skip').addEventListener('click', () => { setMode(S.mode === 'focus' ? 'short' : 'focus'); save(); drawAll(); });
+document.querySelectorAll('.modes button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== S.mode) { setMode(b.dataset.m); save(); drawAll(); } }));
+$('rgo').addEventListener('click', () => { close('reward'); if (!$('rgo').dataset.preview && !S.running) begin(); });
+$('more').addEventListener('click', () => fillCard(getReward()));
+$('rclose').addEventListener('click', () => close('reward'));
+$('unwrap').addEventListener('click', () => { S.seen = true; save(); close('gift'); });
+$('again').addEventListener('click', () => open('gift'));
+$('peek').addEventListener('click', () => reward(false, true));
+$('peekgift').addEventListener('click', () => open('gift'));
+document.addEventListener('keydown', e => {
+  const modal = !$('reward').hidden ? 'reward' : !$('gift').hidden ? 'gift' : '';
+  if (e.key === 'Escape' && modal) { if (modal === 'gift') { S.seen = true; save(); } close(modal); return; }
+  if (e.code === 'Space' && !e.repeat && !modal && !/INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)) { e.preventDefault(); toggle(); }
+});
+document.addEventListener('visibilitychange', draw);
+const setDemo = on => {
+  if (on === demo) return;
+  if (!on) { const st = load(); S = {...S, ...st, set: {...DEF, ...(st.set || {})}}; }   // back to the real, saved state
+  demo = on; S.running = false; S.left = dur(S.mode); note = ''; run();
+  $('demo').hidden = !demo; $('speed').textContent = demo ? 'Back to real speed' : 'Try it at 10-second speed';
+  drawAll();
+};
+$('speed').addEventListener('click', () => setDemo(!demo));
+addEventListener('hashchange', () => setDemo(location.hash === '#demo'));
+
+/* ---- boot ---- */
+const start = d => {
+  const st = d && d.mode ? d : load();
+  S = {...S, ...st, set: {...DEF, ...(st.set || {})}};
+  $('title').textContent = `${C.name}’s pomodoro`;
+  $('gh').textContent = `For ${C.name}`;
+  $('note').textContent = C.note;
+  $('sig').textContent = `— ${C.gifter}`;
+  $('credit').textContent = `Made by ${C.gifter}, who learned this from you.`;
+  $('draft').hidden = !C.draft;
+  if (demo) { S.running = false; S.left = dur(S.mode); $('demo').hidden = false; $('speed').textContent = 'Back to real speed'; }
+  buildArt(); fillSettings(); drawAll();
+  if (S.running) { if (left() <= 0) finish(); else run(); }
+  if (!S.seen) open('gift');
+};
+const h = window.claude && window.claude.hot;
+if (h && h.snapshot) h.snapshot(() => S);
+if (h && h.ready) h.ready(start); else start((h && h.data) || {});
+}
+</script>
+</body>
+</html>
