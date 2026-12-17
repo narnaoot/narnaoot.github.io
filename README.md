@@ -21,6 +21,8 @@ Foregrounds **project leadership** — walking into ambiguous situations, findin
 
 Masthead nav (4 main pages): Home · Work · Patterns · About. The four note/side-quest pages link back from Work.
 
+**Unlisted:** `kimrules/` (n4bil.com/kimrules) — a Christmas-gift pomodoro timer for Nabil's friend Kim. Self-contained (own inline styles, not `css/styles.css`, so the design guardrails don't apply), not linked from any page, and `noindex`. A cat clock whose tail and eyes move counts down each session; finishing one shows a random dog from the Dog CEO API (dog.ceo) or, about 1 in 4 times, a baby goat hotlinked from Unsplash/Pexels. Layers are in `kimrules/clock/` (`body.png`, `tail.png`, `eyes.png`). Personalization (names, gift note, jokes, breeds, goat list) is the `C` object at the top of its script. Add `#demo` to the URL for 10-second sessions that save nothing.
+
 ## Design system
 
 Shared styles live in **`css/styles.css`**: the `:root` tokens, reset, masthead/nav, section headings, the stacked page header used by Work/Patterns/About (`.page-hero`), the note-page hero + back link, Tableau embed styles, the footer (including the Cleo and "Built by" credit lines), and a `scroll-margin-top` so `#anchor` links clear the sticky masthead. Each page sets its accent with two variables in a small inline `<style>` (`--accent` for fills/underlines, `--accent-ink` for accent text) and keeps only its page-unique styles inline.
