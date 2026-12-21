@@ -10,6 +10,11 @@
 
 Also still open, lower priority: the Home career line ("Apple 7 yrs · Consulting 2 · Elegrity 3 · eBay 1.5 — now SFMTA") omits Trust for Public Land (2000–2005). iCloud vs. iTunes — LinkedIn describes the outage-tracking system as iCloud, while the Work case study and Home teaser tell it as "Making iTunes' crashes countable" (confirm which is intended). The older copy-cliché list (below) is still paused.
 
+### DONE ✅ — `riana-xmas/` gift page (Dec 21)
+- New unlisted page at **n4bil.com/riana-xmas/**: "Mistletoe Match," a Christmas match-3 game for Riana. Built in a Claude chat and added here as a single self-contained `index.html`; not in the nav, `noindex`.
+- Tiles: six original Black and Latinx butch characters, or an 18+ toy set (chosen on the start screen). Her name appears once, on the start screen. Progress, sound and tile choice live in her browser's localStorage (`mistletoe-butch`).
+- Repo is public, so the file is visible on GitHub even though search engines are asked not to list it (Nabil's call).
+
 ### DONE ✅ — `kimrules/` gift page (Dec 17)
 - New unlisted page at **n4bil.com/kimrules**: a pomodoro timer for Kim (Christmas gift). Built in a Claude chat and added here as a self-contained folder; not in the nav, `noindex`.
 - Cat clock art made with another AI, split into layers here: the pendulum was replaced with a drawn black tail that swings, pupils move side to side, and the painted hands were removed so a countdown wedge + hand sit on the face.
