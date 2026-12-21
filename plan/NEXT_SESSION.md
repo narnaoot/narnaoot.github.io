@@ -15,6 +15,7 @@ Also still open, lower priority: the Home career line ("Apple 7 yrs · Consultin
 - Tiles: six original Black and Latinx butch characters, or an 18+ toy set (chosen on the start screen). Her name appears once, on the start screen. Progress, sound and tile choice live in her browser's localStorage (`mistletoe-butch`).
 - Repo is public, so the file is visible on GitHub even though search engines are asked not to list it (Nabil's call).
 - **Icon (same day):** mistletoe sprig with red bow and gold sparkles on the game's wine background; favicon, Apple touch icon, 192/512 PNGs and a web manifest (home-screen name "Mistletoe", opens full screen).
+- **Final polish (same day):** tab title is now "Mistletoe Match"; start screen signed "— Nabil"; points from top-row matches no longer float off the board.
 
 ### DONE ✅ — `kimrules/` gift page (Dec 17)
 - New unlisted page at **n4bil.com/kimrules**: a pomodoro timer for Kim (Christmas gift). Built in a Claude chat and added here as a self-contained folder; not in the nav, `noindex`.
