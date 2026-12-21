@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Mistletoe">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Butch Mistletoe Match</title>
+<title>Mistletoe Match</title>
 <meta name="claude:search" content="A Christmas match-3 puzzle game. Swap neighboring tiles to line up three or more, either portraits of six stylish, flirty butch characters or a cheeky adult toy set, build combos and power-ups like tinsel, ornaments and gifts, and beat each level's target score before your moves run out. Night-sky look with falling snow, string lights and gold trim, in the spirit of classic tile-swapping match-three games.">
 <style>
 :root{color-scheme:dark;--bg:#22071a;--deep:#12030c;--pine:#0d3a2a;--gold:#f6c445;--red:#e2364b;--ink:#fff3e8;--mute:#e3bfcd}
@@ -78,6 +78,7 @@ header,main,footer{position:relative;z-index:1}
 .card h2{font-size:clamp(22px,8.5cqi,46px);color:var(--gold);text-shadow:0 3px 0 #7a1030}
 .card p{margin:0}
 .tag{font-size:clamp(14px,3.4cqi,18px);line-height:1.4}
+.sig{font-style:italic;color:var(--gold)}
 .faces{display:flex;justify-content:center;gap:clamp(3px,1.2cqi,6px)}
 .faces img{width:clamp(28px,10cqi,58px);height:auto;border-radius:13px}
 #endFaces.one img{width:clamp(56px,17cqi,96px);border-radius:22px}
@@ -115,7 +116,7 @@ header,main,footer{position:relative;z-index:1}
       <div class="card" id="scrTitle">
         <div class="faces" id="faces"></div>
         <h2>Merry Christmas, Riana</h2>
-        <p class="tag">I made you a little game. Six levels, six heartthrobs, and plenty of mistletoe.</p>
+        <p class="tag">I made you a little game. Six levels, six heartthrobs, and plenty of mistletoe.<br><span class="sig">— Nabil</span></p>
         <div class="pick" role="group" aria-label="Tiles to match"><span>Match:</span><button id="setB" type="button" aria-pressed="true">Butches</button><button id="setT" type="button" aria-pressed="false">Toys 18+</button></div>
         <button id="play" type="button">Play</button>
         <button id="restart" class="ghost" type="button" hidden>Start over from level 1</button>
