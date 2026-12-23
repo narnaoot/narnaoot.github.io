@@ -15,6 +15,7 @@ Also still open, lower priority: the Home career line ("Apple 7 yrs · Consultin
 - Tiles: six original Black and Latinx butch characters, or an 18+ toy set (chosen on the start screen). Her name appears once, on the start screen. Progress, sound and tile choice live in her browser's localStorage (`mistletoe-butch`).
 - Repo is public, so the file is visible on GitHub even though search engines are asked not to list it (Nabil's call).
 - **Icon (same day):** mistletoe sprig with red bow and gold sparkles on the game's wine background; favicon, Apple touch icon, 192/512 PNGs and a web manifest (home-screen name "Mistletoe", opens full screen).
+- **Chain reactions (Dec 23):** more cascades and more to watch. New tiles in a small refill (3 or fewer in a column) copy the tile below (15%) or to the left (12%), which took moves with a chain of 2+ from ~30% to ~45% and 3+ from ~9% to ~21% (300 random moves each, headless). Each cascade step shows "Chain ×N" under the callout, glows before it pops, and plays a richer chime; power-ups set off by other power-ups now fire wave by wave instead of all at once; small board shake on power-ups and long chains (off with reduced motion); score pops grow with the chain; tiles fall a touch slower. Scores rose with it, so level targets went up ~1.3× (2.5k, 4.5k, 6.5k, 9k, 12k, 15k; endless +3k each).
 - **Final polish (same day):** tab title is now "Mistletoe Match"; start screen signed "— Nabil"; points from top-row matches no longer float off the board.
 
 ### DONE ✅ — `kimrules/` gift page (Dec 17)
