@@ -61,6 +61,19 @@ const QUIZ = [
   {id:'voice', pick:'Last one. How should the cat talk to you?', o:[['soft','Gently'],['silly','Like a silly cat'],['quiet','Barely at all']]}
 ];
 
+// How the first two answers show up on the plan. "a" is the area that gets a head start.
+const WHY = {
+  stuck: {a:'start', t:'You came because you keep getting stuck, so I’ve given “Getting started” a head start.'},
+  tired: {a:'energy',t:'You came because you’re worn out, so I’ve given “Energy and rest” a head start.'},
+  moods: {a:'feel',  t:'You came because your feelings run the show, so I’ve given “Big feelings” a head start.'},
+  curious:{t:'You came because you’re curious. Every lesson is open in Library, in any order you like.'}
+};
+const DX = {
+  yes:'If you ever want to explain your ADHD to someone, there’s a short guide for that in Library.',
+  think:'If you ever want to get it checked, there’s a short guide to preparing for an assessment in Library.',
+  no:'You don’t need to know whether it’s ADHD to use any of this. If you ever want to find out, Library has a short guide to preparing for an assessment.'
+};
+
 const FACTS = [
   {big:'94 tests', t:'“If X happens, I’ll do Y” plans beat plain good intentions across 94 separate tests, including at the hardest part: starting.', s:'Gollwitzer & Sheeran, 2006', u:'https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f'},
   {big:'1 in 13', t:'About 7.7% of US adults reported having ADHD in a 2025 national survey. If you know a few dozen people, you probably know someone else.', s:'CDC, National Center for Health Statistics', u:'https://www.cdc.gov/nchs/products/databriefs/db577.htm'},
@@ -237,10 +250,22 @@ const LINKS = [
 ];
 
 const SAYS = {
-  soft:['You opened this. That’s enough of a start.','Nothing here is overdue.','We can go slowly. I only have one speed anyway.','You don’t have to feel ready.','Whatever today is, it’s allowed.','Have you had some water? No rush.'],
-  silly:['I knocked your to-do list off the table. You’re welcome.','I’ve been awake for four minutes. Exhausting.','I looked into it, and you’re doing fine.','My plan today: sit. Then sit somewhere else.','I forgot why I came in here too.','If it fits, you can sits. Same for goals.'],
-  quiet:['Mrr.','Hi.','…','Here.','Slow blink.']
+  soft:['You opened this. That’s enough of a start.','Nothing here is overdue.','We can go slowly. I only have one speed anyway.','You don’t have to feel ready.','Whatever today is, it’s allowed.','Have you had some water? No rush.',
+    'You can start in the middle. I always do.','One thing is a whole plan.','It’s okay if yesterday didn’t go how you wanted.','You can leave whenever you like. I’ll still be glad you came.','Resting counts as doing something.','Nobody’s keeping score here.','Smaller is allowed. Even smaller is allowed too.','You’re not behind. There isn’t a behind.','If you forgot something, hello, me too.','Let’s just be here for a second.','Your shoulders might like to come down a bit.','Half done is still some done.','You can change your mind. It’s yours.','Hard days don’t cancel the good ones.','I like it when you visit. There’s no schedule.','You’ve got through a lot of days already.','It makes sense that this is hard.','A snack might help. It often helps me.'],
+  silly:['I knocked your to-do list off the table. You’re welcome.','I’ve been awake for four minutes. Exhausting.','I looked into it, and you’re doing fine.','My plan today: sit. Then sit somewhere else.','I forgot why I came in here too.','If it fits, you can sits. Same for goals.',
+    'I sat in a box today. Productivity is personal.','I ran across the room at full speed. No reason.','I’ve reviewed your open tabs. Keep them all.','I stared at a wall for an hour. Very good wall.','Big plans today. First, a nap to prepare for them.','I ask for doors to be opened, then don’t go through. So I get it.','I’m not lazy. I’m solar powered.','Something moved. Anyway, hi.','I washed one paw and forgot the others. It’s fine.','Your lap has been approved for sitting.','I had one job. I’ve forgotten it. Lovely day.','I’d help with the laundry, but it’s warm and I live there now.','You meant to do one thing and did six others? Same.','You’re my best human. Don’t tell the sunbeam.','I have four paws and zero deadlines.','I hid a pen under the sofa. For later. For both of us.','My to-do list says “nap”. I’ve already done it twice.','I blinked at you slowly. That’s a big deal where I’m from.'],
+  quiet:['Mrr.','Hi.','…','Here.','Slow blink.','Still here.','Purr.','No rush.','Mm.','Sunbeam.','Yawn.','Stretch.','There you are.','Warm spot.','Sit?']
 };
-const SAY_BACK = {soft:'Hello again. Nothing piled up while you were out.',silly:'Oh, it’s you. I kept your spot warm. For myself.',quiet:'Hi again.'};
-const SAY_LOW = {soft:'Then today is a small day. I’ll sit with you.',silly:'Low battery? Excellent. Loaf mode for both of us.',quiet:'Stay. Rest.'};
-const SAY_DONE = {soft:'That’s plenty for one day.',silly:'You learned things. I had a nap. Great teamwork.',quiet:'Good.'};
+// said after a few days away, on a low-battery day, and when a mission is finished
+const SAY_BACK = {
+  soft:['Hello again. Nothing piled up while you were out.','There you are. Same cat, same spot.','Welcome back. You don’t need to catch up on anything.'],
+  silly:['Oh, it’s you. I kept your spot warm. For myself.','You’re back! I noticed eventually.','I told everyone you’d be back. “Everyone” is the sofa.'],
+  quiet:['Hi again.','Oh. You.','Mrrp.']};
+const SAY_LOW = {
+  soft:['Then today is a small day. I’ll sit with you.','Small days are still days.','Nothing needs fixing today.'],
+  silly:['Low battery? Excellent. Loaf mode for both of us.','I was going to do nothing today anyway. Join me.','Today’s goal: be a cushion.'],
+  quiet:['Stay. Rest.','Nap.','I’m here.']};
+const SAY_DONE = {
+  soft:['That’s plenty for one day.','You can put it all down now.','Good stopping place. I’ll keep your spot.'],
+  silly:['You learned things. I had a nap. Great teamwork.','That’s enough learning. My head is full and I wasn’t even listening.','Done! Let’s celebrate by lying down.'],
+  quiet:['Good.','Enough.','Nap now.']};
