@@ -13,6 +13,7 @@ Also still open, lower priority: the Home career line ("Apple 7 yrs · Consultin
 ### DONE ✅ — `loaf/` ADHD companion (Dec 30)
 - New unlisted app for **n4bil.com/loaf/**; see README for what it does and where things live. Friends don't have Claude accounts and mostly use iPhones, so it's a home-screen web app with no accounts.
 - **Open:** Not yet tried on a real iPhone (check Add to Home Screen, offline, and saving/adding a backup).
+- **Deploy note:** the first publish (PR #123) sat in GitHub's queue for 13+ minutes instead of the usual one, so a small follow-up merge was used to trigger a fresh one.
 - **Decided for now:** phone and laptop don't sync by themselves; people move a backup file. Automatic sync would need a server holding mood and journal entries.
 
 ### DONE ✅ — `riana-xmas/` gift page (Dec 21)
