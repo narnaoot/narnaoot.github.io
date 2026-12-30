@@ -113,10 +113,6 @@ function scene(title,say,pose){return `<section class="scene"><div class="orb"><
 
 const V={
 today(){
-  if(!prof()&&iOS&&!installed()&&!S.browser)return scene('First, give me a spot on your Home Screen','I’ll be easier to find, and I won’t lose your things.','awake')+`<div class="wrap stack">
-    <ol class="stack" style="padding-left:1.3em"><li>Tap the Share button, the square with an arrow. If you can’t see it, tap the ••• button first.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open ${APP} from its new icon and start there.</li></ol>
-    <p class="sm mut">Do this before you begin: the icon version keeps its own entries. If you stay in the browser, your iPhone can erase them after about a week without a visit.</p>
-    ${btn('browser','Use it in the browser anyway','btn')}</div>`;
   if(!prof())return scene('Soft structure for scattered days',`Hi, I’m ${catName()}. I’m a cat. I’m here to help, mostly by sitting.`,'awake')+`<div class="wrap stack">
     <p>Short lessons, quick resets and a place to notice how you’re doing. No streaks, no levels, nothing to fall behind on.</p>
     <p>First, 40 quick taps so I know where to start. It takes about five minutes. Skip anything, stop whenever, your place is kept.</p>
@@ -278,12 +274,19 @@ function render(){
   app.innerHTML=S.o?O[S.o.k](S.o):V[S.v]();drawMood();
 }
 function openDlg(h){dlg.innerHTML=`<div class="stack">${h}</div>`;if(!dlg.open)dlg.showModal()}
+// iPhones can't add a web app for you, so this can only show the way. Opens every visit until told not to.
+const canAdd=()=>iOS&&!installed()&&!window.claude;
+const openSteps=()=>openDlg(`<h2 tabindex="-1" autofocus>Give me a spot on your Home Screen</h2><p>I’ll be easier to find, and I won’t lose your things.</p>
+ <ol class="steps"><li><span>Tap the Share button <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3"/></svg>. If you can’t see it, tap ••• first.</span></li><li><span>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</span></li><li><span>Open ${APP} from its new icon.</span></li></ol>
+ <p class="sm mut">${prof()?'The icon version starts empty. To bring your entries along, save a backup in Settings here, then add it there.':'Do this before you begin: the icon version keeps its own entries.'} If you stay in the browser, your iPhone can erase them after about a week without a visit.</p>
+ <div class="row">${btn('dclose','Close','btn pri')}${btn('stepsoff','Don’t show this again','btn')}</div>`);
 const settings=()=>openDlg(`<h2>Settings</h2><label>Your name<input id="sname" maxlength="30" value="${esc(P().name)}"></label><label>The cat’s name<input id="scat" maxlength="30" value="${esc(catName())}"></label>
  <label>How the cat talks<select id="svoice">${[['soft','Gently'],['silly','Like a silly cat'],['quiet','Barely at all']].map(([v,t])=>`<option value="${v}" ${voice()===v?'selected':''}>${t}</option>`).join('')}</select></label>
  <div class="row">${btn('setsave','Save','btn pri')}${btn('redo','Take the quiz again','btn')}</div>
  <h3>Your data</h3><p class="sm">${sync==='account'?'Saved privately to your Claude account, so it follows you between devices. Other people using this page, including whoever shared it, can’t see it in the app.':canStore?installed()?'Saved only on this device. Nobody else can see it, including whoever sent you the app. Removing the app will erase it, so save a backup first.':'Saved only in this browser. Nobody else can see it, including whoever sent you the link. Clearing your browser data will erase it.':'This browser won’t let the app save anything, so what you write will be lost when you close it.'}</p>
  <p class="sm">To use ${APP} on another device, save a backup here, send it to yourself, then add it there. Do it again whenever you want them to match. Anyone who has the file can read it.</p>
  <div class="row">${btn('backup','Save a backup','btn')}${btn('pickfile','Add a backup','btn')}<input id="bfile" type="file" accept=".json,application/json" hidden></div>
+ ${canAdd()?btn('homesteps','How to add me to your Home Screen','btn'):''}
  ${deferred?btn('install','Install as an app','btn'):''}
  ${btn('wipe','Delete everything','lnk')}<div>${btn('dclose','Close','btn')}</div>`);
 
@@ -347,14 +350,14 @@ const A={
  help(){openDlg(`<h2>Talk to a person</h2><p>If you might hurt yourself or you’re in danger, call your local emergency number now: 911 in the US and Canada, 999 in the UK, 112 across the EU.</p>
   <ul class="list"><li class="item"><div><h3>US and Canada: 988</h3><p>Call or text, any time. <a href="https://988lifeline.org/">988lifeline.org</a></p></div></li><li class="item"><div><h3>UK and Ireland: 116 123</h3><p>Samaritans, free, any time. <a href="https://www.samaritans.org/">samaritans.org</a></p></div></li><li class="item"><div><h3>Anywhere else</h3><p>Look up a helpline by country at <a href="https://findahelpline.com/">findahelpline.com</a></p></div></li></ul>
   <p class="sm mut">Nobody watches what you write in ${APP}, so it can’t call for help on your behalf.</p>${btn('dclose','Close','btn')}`)},
- browser(){S.browser=1;go()},
+ homesteps(){openSteps()},stepsoff(){store('loaf:nosteps',1);dlg.close();toast('Okay. The steps are in Settings if you want them')},
  async install(){const d=deferred;deferred=null;dlg.close();await d?.prompt()},
  async backup(){const f=backupFile();if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup saved')},
  pickfile(){$('#bfile').click()},
  settings,setsave(){setP({name:$('#sname').value.trim(),cat:$('#scat').value.trim()||CAT,voice:$('#svoice').value});S.say=null;dlg.close();S.o||render();toast('Saved')},
  wipe(){openDlg(`<h2>Delete everything?</h2><p>Your quiz, lessons, check-ins and journal will be erased. This can’t be undone.</p><div class="row">${btn('wipeyes','Delete it all','btn pri')}${btn('settings','Keep it','btn')}</div>`)},
- wipeyes(){stopT();if(owner)Object.keys(I).forEach(id=>del(id));else{I={};save()}try{localStorage.removeItem('loaf:draft');localStorage.removeItem('loaf:dump')}catch{}S={...S,o:null,say:null,draft:null,held:null,c:null,edit:null,v:'today'};dlg.close();go();toast('Everything’s deleted')}
+ wipeyes(){stopT();if(owner)Object.keys(I).forEach(id=>del(id));else{I={};save()}try{localStorage.removeItem('loaf:draft');localStorage.removeItem('loaf:dump');localStorage.removeItem('loaf:nosteps')}catch{}S={...S,o:null,say:null,draft:null,held:null,c:null,edit:null,v:'today'};dlg.close();go();toast('Everything’s deleted')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('mouseover',e=>{const b=e.target.closest('[data-a=dot],[data-a=tip]');if(b)A[b.dataset.a](b.dataset.v)});
@@ -376,7 +379,7 @@ $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.has
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 const ro=new ResizeObserver(drawMood);ro.observe(app);
 const snap=()=>({o:S.o&&!S.o.on?S.o:null,c:S.c||null,edit:S.edit||null});
-function start(d){route();if(d?.o&&O[d.o.k])S.o=d.o;if(d?.c)S.c=d.c;if(d?.edit&&get(d.edit))S.edit=d.edit;render();connect()}
+function start(d){route();if(d?.o&&O[d.o.k])S.o=d.o;if(d?.c)S.c=d.c;if(d?.edit&&get(d.edit))S.edit=d.edit;render();connect();if(canAdd()&&!load('loaf:nosteps'))openSteps()}
 window.claude?.hot?.snapshot?.(snap);
 if('serviceWorker' in navigator&&!window.claude&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(installed())navigator.storage?.persist?.();
