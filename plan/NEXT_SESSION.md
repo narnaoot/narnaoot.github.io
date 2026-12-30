@@ -10,6 +10,11 @@
 
 Also still open, lower priority: the Home career line ("Apple 7 yrs · Consulting 2 · Elegrity 3 · eBay 1.5 — now SFMTA") omits Trust for Public Land (2000–2005). iCloud vs. iTunes — LinkedIn describes the outage-tracking system as iCloud, while the Work case study and Home teaser tell it as "Making iTunes' crashes countable" (confirm which is intended). The older copy-cliché list (below) is still paused.
 
+### DONE ✅ — `loaf/` ADHD companion (Dec 30)
+- New unlisted app for **n4bil.com/loaf/**; see README for what it does and where things live. Friends don't have Claude accounts and mostly use iPhones, so it's a home-screen web app with no accounts.
+- **Open:** Not yet tried on a real iPhone (check Add to Home Screen, offline, and saving/adding a backup).
+- **Decided for now:** phone and laptop don't sync by themselves; people move a backup file. Automatic sync would need a server holding mood and journal entries.
+
 ### DONE ✅ — `riana-xmas/` gift page (Dec 21)
 - New unlisted page at **n4bil.com/riana-xmas/**: "Mistletoe Match," a Christmas match-3 game for Riana. Built in a Claude chat and added here as a single self-contained `index.html`; not in the nav, `noindex`.
 - Tiles: six original Black and Latinx butch characters, or an 18+ toy set (chosen on the start screen). Her name appears once, on the start screen. Progress, sound and tile choice live in her browser's localStorage (`mistletoe-butch`).
