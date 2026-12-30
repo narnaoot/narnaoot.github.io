@@ -249,6 +249,17 @@ const LINKS = [
   ['NHS: what CBT is','What cognitive behavioural therapy involves and how to get it.','https://www.nhs.uk/mental-health/talking-therapies-medicine-treatments/talking-therapies-and-counselling/cognitive-behavioural-therapy-cbt/']
 ];
 
+// "Just pick for me": each answer starts the first thing listed, then "Try something else" moves along.
+// [tool, setting]: minutes for breathe and sit, which sound for sound. The tool ids are in app.js.
+const PICKS = {
+  much: {t:'It’s all too much', go:[['breathe',1],['ground'],['name'],['sound','brown']]},
+  stuck:{t:'I’m stuck',         go:[['sit',5],['dump'],['shake']]},
+  flat: {t:'I feel flat',       go:[['shake'],['sit',5],['sound','purr']]},
+  sleep:{t:'I can’t sleep',     go:[['breathe',3],['dump'],['sound','purr']]},
+  dunno:{t:'No idea',           go:[['breathe',1],['sound','purr'],['ground']]}
+};
+const PICK_STEP = 'Just the first tiny bit'; // what the cat says when it starts a timer for you
+
 const SAYS = {
   soft:['You opened this. That’s enough of a start.','Nothing here is overdue.','We can go slowly. I only have one speed anyway.','You don’t have to feel ready.','Whatever today is, it’s allowed.','Have you had some water? No rush.',
     'You can start in the middle. I always do.','One thing is a whole plan.','It’s okay if yesterday didn’t go how you wanted.','You can leave whenever you like. I’ll still be glad you came.','Resting counts as doing something.','Nobody’s keeping score here.','Smaller is allowed. Even smaller is allowed too.','You’re not behind. There isn’t a behind.','If you forgot something, hello, me too.','Let’s just be here for a second.','Your shoulders might like to come down a bit.','Half done is still some done.','You can change your mind. It’s yours.','Hard days don’t cancel the good ones.','I like it when you visit. There’s no schedule.','You’ve got through a lot of days already.','It makes sense that this is hard.','A snack might help. It often helps me.'],

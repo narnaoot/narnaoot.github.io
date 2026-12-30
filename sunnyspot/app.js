@@ -131,19 +131,20 @@ today(){
   if(!S.say)S.say=lo?pickOne(SAY_LOW[voice()]):last&&Date.now()-last>3*864e5?pickOne(SAY_BACK[voice()]):c?.locked?pickOne(SAY_DONE[voice()]):line();
   let b='';
   if(lo) b=`<h2>One small thing, or nothing</h2><p>You said today’s a low-battery day. Pick one if you like. Closing the app also counts.</p>
-    <div class="grid">${tile('breathe')}${tile('sound')}${tile('sit')}</div>${btn('low','I’ve got a bit more in me','lnk')}`;
+    <div class="row">${btn('pick','Just pick for me','btn pri')}</div><div class="grid">${tile('breathe')}${tile('sound')}${tile('sit')}</div>${btn('low','I’ve got a bit more in me','lnk')}`;
   else if(!c) b=`<h2>You’ve been through every mission</h2><p>Nothing left to finish. Revisit anything in Library, or keep using the bits that help.</p><a class="btn" href="#library">Open Library</a>`;
   else if(c.locked) b=`<h2>That’s today’s mission finished</h2><p>Next up is “${c.m.t}”. It opens tomorrow and waits as long as you need.</p>${btn('unlock','Open it now anyway','btn',c.id)}`;
   else{const nx=c.m.l.find(l=>!done(l.id));
     b=`<h2>${c.m.t}</h2><p class="mut">${(P().score?.[c.id]>=1.5)||c.id==='keep'?c.m.why:'Three short lessons. One is plenty.'}</p>
     <div class="next"><h3>${nx.t}</h3><p>About a minute, with one question and one tiny thing to try.</p>${btn('lesson','Start lesson','btn pri',nx.id)}</div>
     <ul class="list">${c.m.l.filter(l=>l!==nx).map(lessonRow).join('')}</ul>`}
-  return scene(`${hi}${n?', '+esc(n):''}`,S.say,S.pose=lo?'asleep':h<9||h>20?'sleepy':last&&(dayKey(last)===dayKey()||Date.now()-last>3*864e5)?'smile':'awake')+`<div class="wrap stack">${b}
+  return scene(`${hi}${n?', '+esc(n):''}`,S.say,S.pose=lo?'asleep':h<9||h>20?'sleepy':last&&(dayKey(last)===dayKey()||Date.now()-last>3*864e5)?'smile':'awake')+`<div class="wrap stack">${lo?'':`<div class="row sp pick"><b>Rough moment?</b>${btn('pick','Just pick for me','btn')}</div>`}${b}
     <h2>How’s it going in there?</h2>${faces('quick')}
     ${lo?'':`<div class="row">${btn('low','It’s a low-battery day','btn')}</div>`}
     ${!lo&&nudge()?`<div class="next" id="nudge"><h3>Want to keep a copy?</h3><p>Everything you’ve added lives only on this device. A backup file means a lost phone doesn’t take it too.</p><div class="row">${btn('backup','Save a backup','btn pri')}${btn('bklater','Not now','lnk')}${btn('bkoff','Don’t remind me','lnk')}</div></div>`:''}</div>`;
 },
-reset(){return `<div class="wrap wide stack"><h1>Reset</h1><p>For when it’s too much, too loud or too stuck. Pick whichever looks easiest.</p>
+reset(){return `<div class="wrap wide stack"><h1>Reset</h1><p>For when it’s too much, too loud or too stuck. Can’t choose? Tell me one thing and I’ll start something.</p>
+  ${btn('pick','Just pick for me','btn pri')}
   <div class="grid">${Object.keys(TOOLS).map(tile).join('')}</div></div>`},
 checkin(){
   const all=kind('check').sort((a,b)=>b.t-a.t);
@@ -240,7 +241,7 @@ const session=t=>{try{navigator.audioSession.type=t}catch{}};
 const wakeAudio=()=>{AC??=new (window.AudioContext||window.webkitAudioContext)();AC.resume?.()};
 // Browsers only allow sound after a tap, so timers call this from their Start button, without disturbing any music.
 const readyChime=()=>{if(chimeOn())try{if(!snd)session('ambient');wakeAudio()}catch{}};
-function chime(){if(!chimeOn()||!AC)return;try{
+function chime(){if(!chimeOn()||!AC||S.o?.hush)return;try{
   if(!snd)session('playback');AC.resume?.();
   [[523.25,0],[659.25,.28],[783.99,.56]].forEach(([f,d])=>{const t=AC.currentTime+.15+d;[[1,.22],[2.76,.04]].forEach(([m,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+2);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+2.1)})});
   setTimeout(()=>{if(!snd)session('ambient')},3200)}catch{}}
@@ -284,7 +285,8 @@ const O={
   else if(i===l.c.length){b=`<h1>${l.q[0]}</h1><div class="opt">${l.q.slice(1).map((q,j)=>`<button data-a="lans" data-v="${j}" aria-pressed="${o.p===j}">${q[0]}</button>`).join('')}</div><div aria-live="polite">${o.p!=null?`<p class="reply">${l.q[o.p+1][1]}</p>`:''}</div>`;if(o.p==null)f=btn('lnext','Skip','btn')}
   else{b=`<div class="catb" style="width:min(230px,60%)">${catPic('proud')}</div><p class="mut">One tiny thing to try, if you like</p><h1>${l.x}</h1>`;f=btn('lkeep','Keep this idea','btn pri',1)+btn('lkeep','Finish','btn','')}
   return `<div class="focus">${top}<div class="mid">${b}</div><div class="row sp">${i?btn('lback','Back','btn'):'<span></span>'}<span class="row">${f}</span></div></div>`},
- tool(o){return `<div class="focus"><div>${back(o.t==='after'?'Close':'Back to '+(S.v==='today'?'Today':'Reset'))}</div>${toolUI[o.t](o)}</div>`},
+ pick(){return `<div class="focus"><div>${back()}</div><div class="mid"><h1>What’s it like right now?</h1><p>Closest one wins. I’ll start something right away, and you can swap it.</p><div class="opt">${Object.entries(PICKS).map(([k,p])=>btn('pickgo',p.t,'',k)).join('')}</div></div></div>`},
+ tool(o){return `<div class="focus"><div class="row sp">${back(o.t==='after'?'Close':'Back to '+(S.v==='today'?'Today':'Reset'))}${S.pick?btn('pickother','Try something else','lnk'):''}</div>${toolUI[o.t](o)}</div>`},
  sheet(o){const s=SHEETS.find(x=>x.id===o.id);return `<div class="wrap stack">${back()}<h1>${s.t}</h1><p>${s.d} Leave blanks if you like.</p>${s.f.map(([l,p],i)=>`<label>${l}<input id="sf${i}" maxlength="500" placeholder="${esc(p)}" value="${esc(o.f?.[i])}"></label>`).join('')}<div class="row">${btn('sheetsave',o.n?'Save changes':'Save to journal','btn pri')}</div></div>`},
  guide(o){const g=GUIDES.find(x=>x.id===o.id);return `<div class="wrap stack">${back()}<h1>${g.t}</h1><ol class="stack" style="padding-left:1.3em">${g.b.map(x=>`<li>${x}</li>`).join('')}</ol></div>`}
 };
@@ -294,7 +296,8 @@ function render(){
   $('#brand').textContent=APP;
   $('#tools').innerHTML=(snd?btn('play','Stop sound','',snd.k):'')+btn('help','Get help')+btn('settings','Settings');
   $('#nav').innerHTML=NAV.map(([k,t,d])=>`<a href="#${k}" ${S.v===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${t}</a>`).join('');
-  document.body.classList.toggle('solo',/^(quiz|lesson)$/.test(S.o?.k)); // no tabs while reading or answering
+  if(!/^(tool|pick)$/.test(S.o?.k))S.pick=null;
+  document.body.classList.toggle('solo',/^(quiz|lesson|pick)$/.test(S.o?.k)||!!S.o?.on); // no tabs while reading, answering or timing
   app.innerHTML=S.o?O[S.o.k](S.o):V[S.v]();drawMood();
 }
 function openDlg(h){dlg.innerHTML=`<div class="stack">${h}</div>`;if(!dlg.open)dlg.showModal()}
@@ -326,6 +329,11 @@ function addNote(p,b,x={}){put(rid('note'),{t:Date.now(),p,b,...x})}
 const keepForm=()=>{if($('#cnote')){S.c.n=$('#cnote').value;S.c.t=$('#cwhen').value?+new Date($('#cwhen').value):null}};
 const reform=()=>{const open=$('#more')?.open;$('#form').innerHTML=form();if(open)$('#more').open=true};
 const refocus=(a,v)=>[...document.querySelectorAll(`[data-a="${a}"]`)].find(b=>b.dataset.v===String(v))?.focus({preventScroll:true});
+// start whatever comes next for this feeling, and remember it, so next time begins with what they settled on
+function startPick(){const{k,i}=S.pick,[t,v]=PICKS[k].go[i];stopT();store('sunny:pick',{...load('sunny:pick'),[k]:i});
+  S.o={k:'tool',t,hush:k==='sleep'}; // no chime for someone trying to sleep
+  if(t==='breathe')A.bgo(v);else if(t==='shake')A.shakego();else if(t==='sit'){S.o.step=PICK_STEP;A.sitgo(v)}
+  else{if(t==='sound'&&snd?.k!==v)try{play(v)}catch{}go()}}
 const A={
  close(){stopT();S.o=null;go()}, dclose(){dlg.close()},
  pet(v,b){const t=line();S.say=t;$('#say').textContent=t;b.innerHTML=catPic('happy');b.firstElementChild.classList.add('hop');clearTimeout(S.pt);S.pt=setTimeout(()=>{if(b.isConnected)b.innerHTML=catPic(prof()?S.pose||'awake':'awake')},1600)},
@@ -359,13 +367,16 @@ const A={
   if(S.draft?.b&&!S.draft.id)S.held=S.draft;const n=get(v);S.draft={id:v,p:n.p,b:n.b};go()},
  delnote(v){const o=I[v];del(v);if(S.draft?.id===v)S.draft=null;render();toast('Entry deleted',()=>put(v,o))},
  async copyall(){const t=kind('note').sort((a,b)=>a.t-b.t).map(n=>[when(n.t),n.p,n.b].filter(Boolean).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('This browser blocked copying')}},
+ pick(){S.o={k:'pick'};go()},
+ pickgo(v){const n=load('sunny:pick')?.[v]||0;S.pick={k:v,i:n%PICKS[v].go.length};startPick()},
+ pickother(){if(PICKS[S.pick.k].go[S.pick.i][0]==='sound'&&snd)A.play(snd.k);S.pick.i=(S.pick.i+1)%PICKS[S.pick.k].go.length;startPick()},
  tool(v){S.o={k:'tool',t:v};go()},after(){A.tool('after')},
  bgo(v){readyChime();S.o.on=1;go();breathe(+v)},bstop(){stopT();S.o={k:'tool',t:'breathe'};go()},
  chime(){store('sunny:nochime',chimeOn()?1:0);render();refocus('chime','')},
  gnext(){S.o.i=(S.o.i||0)+1;go()},
  feel(v){const f=S.o.f;S.o.f=f.includes(v)?f.filter(x=>x!==v):[...f,v].slice(-3);render();refocus('feel',v)},
  feelsave(){addNote('','I notice I’m feeling '+S.o.f.join(' and ')+'.');toast('Saved to journal');A.after()},
- dumpgo(){const L=$('#dumpt').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return toast('Write one thing, even “no idea”');S.o.L=L;go()},
+ dumpgo(){const L=$('#dumpt').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return toast('Write one thing, even “no idea”');S.o.L=L;S.pick?.k==='sleep'?A.dumpsave():go()},
  dumppick(v){S.o.p=+v;go()},
  dumpsave(){addNote('Brain dump',S.o.L.join('\n'));store('sunny:dump','');toast('Saved to journal');A.after()},
  dumpsit(){const s=$('#step').value.trim();addNote('Brain dump',S.o.L.join('\n'));store('sunny:dump','');S.o={k:'tool',t:'sit',step:s||S.o.L[S.o.p]};go();toast('List saved to journal')},
