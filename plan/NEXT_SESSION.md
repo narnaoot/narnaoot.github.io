@@ -11,13 +11,12 @@
 Also still open, lower priority: the Home career line ("Apple 7 yrs · Consulting 2 · Elegrity 3 · eBay 1.5 — now SFMTA") omits Trust for Public Land (2000–2005). iCloud vs. iTunes — LinkedIn describes the outage-tracking system as iCloud, while the Work case study and Home teaser tell it as "Making iTunes' crashes countable" (confirm which is intended). The older copy-cliché list (below) is still paused.
 
 ### DONE ✅ — `sunnyspot/` ADHD companion (Dec 30)
-- New unlisted app for **n4bil.com/sunnyspot/**; see README for what it does and where things live. Friends don't have Claude accounts and mostly use iPhones, so it's a home-screen web app with no accounts.
+- New unlisted app for **n4bil.com/sunnyspot/**; see `sunnyspot/README.md` for what it does and where things live. Friends don't have Claude accounts and mostly use iPhones, so it's a home-screen web app with no accounts.
 - **Names:** the app is Sunny Spot (it started as "Loaf", at `loaf/`); the cat is Smudge for now.
 - **Planned:** Nabil will swap the cat for his own three cats, with their names. Keep cat names out of the app name. The Home Screen icon shows the current cat, and iPhones keep the old icon until the app is removed and re-added.
 - **Open:** Not yet tried on a real iPhone (check Add to Home Screen, offline, and saving/adding a backup).
 - **Deploy note:** the first publish (PR #123) sat in GitHub's queue for 13+ minutes instead of the usual one, so a small follow-up merge was used to trigger a fresh one.
-- **Also check on the iPhone:** purr and timer chime with the phone on silent, whether they pause music, and the screen staying on during a timer.
-- **Next, in order:** bring back the bad week note and kept ideas when they're needed; new missions (sleep, work, money) from free government material, crediting sources and rechecking each licence first; shorter quiz option; clinician review and a source per lesson; sad cat art and matching mood faces; calendar reminders.
+- **Ideas and to-dos:** the ranked improvement list, the iPhone checklist and the free resources are in `sunnyspot/README.md`. Update that list as things get done.
 - **Decided for now:** phone and laptop don't sync by themselves; people move a backup file. Automatic sync would need a server holding mood and journal entries.
 
 ### DONE ✅ — `riana-xmas/` gift page (Dec 21)
