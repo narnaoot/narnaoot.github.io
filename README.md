@@ -25,7 +25,7 @@ Masthead nav (4 main pages): Home · Work · Patterns · About. The four note/si
 
 **Unlisted:** `riana-xmas/` (n4bil.com/riana-xmas/) — a Christmas-gift match-3 game for Nabil's friend Riana ("Mistletoe Match"). One self-contained `index.html` (inline styles and script, all art drawn as inline SVG, so the design guardrails don't apply), not linked from any page, and `noindex`. The start screen lets her match either six original butch characters or an 18+ toy tile set; power-ups (4 in a row, L/T shapes, 5 in a row) whose blasts set each other off one after another, chain reactions with a "Chain ×N" counter (new tiles lean toward their neighbours' types so cascades come often; chain multiplier capped at ×4), six levels then endless ones, sound, and progress and tile choice saved in her browser's localStorage. Built in a Claude chat and dropped in as-is; the master copy lives there too (also a Claude artifact). Has its own icon (a mistletoe sprig on wine: `favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) and `manifest.webmanifest`, so it can be added to a home screen as "Mistletoe".
 
-**Unlisted:** `sunnyspot/` (n4bil.com/sunnyspot/) — "Sunny Spot", an ADHD companion app for Nabil's friends. Self-contained, so the design guardrails don't apply. See [`sunnyspot/README.md`](sunnyspot/README.md).
+**Unlisted:** `sunnyspot/` (n4bil.com/sunnyspot/) — "Sunny Spot", an ADHD companion app for Nabil's friends. Self-contained, so the design guardrails don't apply. **Working on Sunny Spot? Read [`sunnyspot/README.md`](sunnyspot/README.md) first, and keep its details, to-dos and ideas there, not in this file.**
 
 ## Design system
 
