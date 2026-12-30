@@ -27,7 +27,7 @@ Masthead nav (4 main pages): Home · Work · Patterns · About. The four note/si
 
 **Unlisted:** `loaf/` (n4bil.com/loaf/) — "Loaf" (working name), a gentle ADHD companion for Nabil's friends, hosted by a sleepy cat. Self-contained (own `style.css`, so the design guardrails don't apply), not linked from any page, and `noindex`. A 40-question quiz orders seven missions of three short CBT-inspired lessons; also reset tools, mood and energy check-ins, a journal, worksheets and guides. No streaks or levels, on purpose. No accounts and no server: entries stay in each person's browser (`loaf:` localStorage keys), a Content-Security-Policy stops the page contacting any other site, and Settings can save or add a backup file to move between devices. Installs to a home screen and works offline (`sw.js`).
 - **Words** (quiz, lessons, prompts, cat lines, app name) are in `loaf/content.js`. Keep the ids: saved progress points at them.
-- **Cat** is drawn in `loaf/cat.js`; to use image files instead, name them in `CAT_ART` there and add them to `FILES` in `sw.js`.
+- **Cat** pictures are in `loaf/cat/` (awake, happy, proud, asleep), made by Nabil with another AI and cut out from their backgrounds here; all share one 760×828 canvas so poses swap without jumping. `loaf/cat.js` picks the pose and draws the small mood faces.
 - **After adding or renaming a file,** update `FILES` and bump `CACHE` in `sw.js`.
 - The lessons haven't been reviewed by a clinician, and the app says so.
 

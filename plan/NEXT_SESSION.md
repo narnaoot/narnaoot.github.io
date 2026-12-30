@@ -12,7 +12,7 @@ Also still open, lower priority: the Home career line ("Apple 7 yrs · Consultin
 
 ### IN PROGRESS — `loaf/` ADHD companion (Dec 30)
 - New unlisted app for **n4bil.com/loaf/**, on branch `claude/loaf-app`; see README for what it does and where things live. Friends don't have Claude accounts and mostly use iPhones, so it's a home-screen web app with no accounts.
-- **Open:** Nabil may supply AI-made cat images (awake, sleepy, happy, asleep) to replace the drawn cat. Not yet tried on a real iPhone (check Add to Home Screen, offline, and saving/adding a backup).
+- **Open:** Not yet tried on a real iPhone (check Add to Home Screen, offline, and saving/adding a backup).
 - **Decided for now:** phone and laptop don't sync by themselves; people move a backup file. Automatic sync would need a server holding mood and journal entries.
 
 ### DONE ✅ — `riana-xmas/` gift page (Dec 21)

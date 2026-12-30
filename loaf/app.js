@@ -109,7 +109,7 @@ const back=(t='Back')=>btn('close',t,'lnk');
 const faces=(a,sel)=>`<div class="faces" role="group" aria-label="Mood">${[1,2,3,4,5].map(n=>`<button data-a="${a}" data-v="${n}" aria-pressed="${sel===n}">${faceSvg(n)}${MOOD[n]}</button>`).join('')}</div>`;
 const chips=(a,list,sel)=>`<div class="chips">${list.map(t=>`<button data-a="${a}" data-v="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
 
-function scene(title,say,pose){return `<section class="scene"><div class="orb"></div><div class="floor"></div><div class="in"><div class="txt"><h1>${title}</h1><p class="say" id="say">${esc(say)}</p></div><button class="catb" data-a="pet" aria-label="Pet ${esc(catName())} the cat">${catSvg(pose)}</button></div></section>`}
+function scene(title,say,pose){return `<section class="scene"><div class="orb"></div><div class="floor"></div><div class="in"><div class="txt"><h1>${title}</h1><p class="say" id="say">${esc(say)}</p></div><button class="catb" data-a="pet" aria-label="Pet ${esc(catName())} the cat">${catPic(pose)}</button></div></section>`}
 
 const V={
 today(){
@@ -220,9 +220,9 @@ const toolUI={
    :`<div class="mid"><h1>Which one would be the biggest relief to be rid of?</h1><div class="opt">${o.L.map((l,i)=>btn('dumppick',esc(l),'',i)).join('')}</div></div><div class="row">${btn('dumpsave','None, just save it','btn')}</div>`)
    :`<div class="mid"><h1>Get it all out</h1><p>One thing per line. Spelling is off duty.</p><textarea id="dumpt" aria-label="Everything on your mind" style="min-height:220px" placeholder="Reply to Sam&#10;that weird car noise&#10;what am I doing with my life">${esc(load('loaf:dump')||'')}</textarea></div><div class="row">${btn('dumpgo','That’s all of it','btn pri')}</div>`,
  shake:o=>`<div class="mid"><h1 id="mv">${o.on?MOVES[0]:'Shake it out'}</h1><p>Do it sitting down if that’s better. Skip anything that hurts.</p><p class="timer" id="cd">1:00</p></div><div class="row">${o.on?btn('tstop','Stop','btn'):btn('shakego','Start','btn pri')}</div>`,
- sit:o=>`<div class="mid"><div class="catb" style="width:min(250px,64%)">${catSvg(o.on?'awake':'sleepy')}</div><h1>${o.step?esc(o.step):o.on?'I’m here. Carry on.':'What are we starting?'}</h1><p>${o.on?'You can stop any time. Starting was the hard part.':'You do the thing. I’ll sit here and not judge.'}</p>${o.on?`<p class="timer" id="cd">${mmss(o.m*60)}</p>`:''}</div><div class="row">${o.on?btn('tstop','Stop here','btn'):[5,10,25].map(n=>btn('sitgo',n+' min',n===5?'btn pri':'btn',n)).join('')}</div>`,
- sound:()=>`<div class="mid"><div class="catb" style="width:min(250px,64%)">${catSvg('asleep')}</div><h1>Purrs and noise</h1><p>It keeps playing while you use the rest of the app.</p><div class="opt">${Object.entries(SOUNDS).map(([k,t])=>`<button data-a="play" data-v="${k}" aria-pressed="${snd?.k===k}">${t}</button>`).join('')}</div><label>Volume<input id="vol" type="range" min="0" max="100" value="${vol*100}"></label></div>`,
- after:()=>`<div class="mid"><div class="catb" style="width:min(250px,64%)">${catSvg('happy')}</div><h1>That’s a reset</h1><p>How is it now? Same as before is a fine answer.</p>${faces('quick')}</div>`
+ sit:o=>`<div class="mid"><div class="catb" style="width:min(250px,64%)">${catPic(o.on?'awake':'proud')}</div><h1>${o.step?esc(o.step):o.on?'I’m here. Carry on.':'What are we starting?'}</h1><p>${o.on?'You can stop any time. Starting was the hard part.':'You do the thing. I’ll sit here and not judge.'}</p>${o.on?`<p class="timer" id="cd">${mmss(o.m*60)}</p>`:''}</div><div class="row">${o.on?btn('tstop','Stop here','btn'):[5,10,25].map(n=>btn('sitgo',n+' min',n===5?'btn pri':'btn',n)).join('')}</div>`,
+ sound:()=>`<div class="mid"><div class="catb" style="width:min(250px,64%)">${catPic('asleep')}</div><h1>Purrs and noise</h1><p>It keeps playing while you use the rest of the app.</p><div class="opt">${Object.entries(SOUNDS).map(([k,t])=>`<button data-a="play" data-v="${k}" aria-pressed="${snd?.k===k}">${t}</button>`).join('')}</div><label>Volume<input id="vol" type="range" min="0" max="100" value="${vol*100}"></label></div>`,
+ after:()=>`<div class="mid"><div class="catb" style="width:min(250px,64%)">${catPic('happy')}</div><h1>That’s a reset</h1><p>How is it now? Same as before is a fine answer.</p>${faces('quick')}</div>`
 };
 const SOUNDS={purr:'Cat purr',brown:'Brown noise (deep, like a far-off waterfall)',pink:'Pink noise (softer, like steady rain)'};
 let snd=null,vol=.5,AC;
@@ -263,7 +263,7 @@ const O={
   let b,f=btn('lnext','Next','btn pri');
   if(i<l.c.length)b=`<p class="mut">${l.t}</p><h1>${l.c[i][0]}</h1><p style="font-size:19px">${l.c[i][1]}</p>`;
   else if(i===l.c.length){b=`<h1>${l.q[0]}</h1><div class="opt">${l.q.slice(1).map((q,j)=>`<button data-a="lans" data-v="${j}" aria-pressed="${o.p===j}">${q[0]}</button>`).join('')}</div><div aria-live="polite">${o.p!=null?`<p class="reply">${l.q[o.p+1][1]}</p>`:''}</div>`;if(o.p==null)f=btn('lnext','Skip','btn')}
-  else{b=`<div class="catb" style="width:min(230px,60%)">${catSvg('happy')}</div><p class="mut">One tiny thing to try, if you like</p><h1>${l.x}</h1>`;f=btn('lkeep','Keep this idea','btn pri',1)+btn('lkeep','Finish','btn','')}
+  else{b=`<div class="catb" style="width:min(230px,60%)">${catPic('proud')}</div><p class="mut">One tiny thing to try, if you like</p><h1>${l.x}</h1>`;f=btn('lkeep','Keep this idea','btn pri',1)+btn('lkeep','Finish','btn','')}
   return `<div class="focus">${top}<div class="mid">${b}</div><div class="row sp">${i?btn('lback','Back','btn'):'<span></span>'}<span class="row">${f}</span></div></div>`},
  tool(o){return `<div class="focus"><div>${back(o.t==='after'?'Close':'Back to '+(S.v==='today'?'Today':'Reset'))}</div>${toolUI[o.t](o)}</div>`},
  sheet(o){const s=SHEETS.find(x=>x.id===o.id);return `<div class="wrap stack">${back()}<h1>${s.t}</h1><p>${s.d} Leave blanks if you like.</p>${s.f.map(([l,p],i)=>`<label>${l}<input id="sf${i}" maxlength="500" placeholder="${esc(p)}" value="${esc(o.f?.[i])}"></label>`).join('')}<div class="row">${btn('sheetsave','Save to journal','btn pri')}</div></div>`},
@@ -301,7 +301,7 @@ const reform=()=>{const open=$('#more')?.open;$('#form').innerHTML=form();if(ope
 const refocus=(a,v)=>[...document.querySelectorAll(`[data-a="${a}"]`)].find(b=>b.dataset.v===String(v))?.focus({preventScroll:true});
 const A={
  close(){stopT();S.o=null;go()}, dclose(){dlg.close()},
- pet(v,b){let t;do t=pickOne(SAYS[voice()]);while(t===S.say);S.say=t;$('#say').textContent=t;b.innerHTML=catSvg('happy');b.firstElementChild.classList.add('hop');clearTimeout(S.pt);S.pt=setTimeout(()=>{if(b.isConnected)b.innerHTML=catSvg(low()?'asleep':'awake')},1600)},
+ pet(v,b){let t;do t=pickOne(SAYS[voice()]);while(t===S.say);S.say=t;$('#say').textContent=t;b.innerHTML=catPic('happy');b.firstElementChild.classList.add('hop');clearTimeout(S.pt);S.pt=setTimeout(()=>{if(b.isConnected)b.innerHTML=catPic(low()?'asleep':'awake')},1600)},
  quiz(){S.o={k:'quiz',i:Math.min(get('quiz')?.i||0,QUIZ.length-1)};go()},
  look(){setP({t:Date.now()});go()},
  redo(){dlg.close();S.o={k:'quiz',i:0,redo:1};go()},
