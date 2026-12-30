@@ -1,7 +1,7 @@
-// The cat. All four pictures share one 760×828 canvas with the paws on the bottom edge, so poses swap without jumping.
+// The cat. All five pictures share one 760×828 canvas with the paws on the bottom edge, so poses swap without jumping.
 // To replace one, keep that size and a transparent background, then bump CACHE in sw.js.
 {
-const ART={awake:'awake',happy:'happy',proud:'proud',sleepy:'asleep',asleep:'asleep'};
+const ART={awake:'awake',happy:'happy',proud:'proud',smile:'smile',sleepy:'asleep',asleep:'asleep'};
 window.catPic=(pose='awake')=>`<img class="breath" src="cat/${ART[pose]}.webp" width="760" height="828" alt="">${pose==='asleep'?'<span class="zz" aria-hidden="true">z<b>Z</b></span>':''}`;
 for(const p of new Set(Object.values(ART)))new Image().src=`cat/${p}.webp`;   // ready before they're needed
 // five small faces for mood, 1 = rough … 5 = good, in the same colours as the cat

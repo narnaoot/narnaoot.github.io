@@ -135,7 +135,7 @@ today(){
     b=`<h2>${c.m.t}</h2><p class="mut">${(P().score?.[c.id]>=1.5)||c.id==='keep'?c.m.why:'Three short lessons. One is plenty.'}</p>
     <div class="next"><h3>${nx.t}</h3><p>About two minutes, with one question and one tiny thing to try.</p>${btn('lesson','Start lesson','btn pri',nx.id)}</div>
     <ul class="list">${c.m.l.filter(l=>l!==nx).map(lessonRow).join('')}</ul>`}
-  return scene(`${hi}${n?', '+esc(n):''}`,S.say,lo?'asleep':h<9||h>20?'sleepy':'awake')+`<div class="wrap stack">${b}
+  return scene(`${hi}${n?', '+esc(n):''}`,S.say,S.pose=lo?'asleep':h<9||h>20?'sleepy':last&&(dayKey(last)===dayKey()||Date.now()-last>3*864e5)?'smile':'awake')+`<div class="wrap stack">${b}
     <h2>How’s it going in there?</h2>${faces('quick')}
     ${lo?'':`<div class="row">${btn('low','It’s a low-battery day','btn')}</div>`}</div>`;
 },
@@ -301,7 +301,7 @@ const reform=()=>{const open=$('#more')?.open;$('#form').innerHTML=form();if(ope
 const refocus=(a,v)=>[...document.querySelectorAll(`[data-a="${a}"]`)].find(b=>b.dataset.v===String(v))?.focus({preventScroll:true});
 const A={
  close(){stopT();S.o=null;go()}, dclose(){dlg.close()},
- pet(v,b){let t;do t=pickOne(SAYS[voice()]);while(t===S.say);S.say=t;$('#say').textContent=t;b.innerHTML=catPic('happy');b.firstElementChild.classList.add('hop');clearTimeout(S.pt);S.pt=setTimeout(()=>{if(b.isConnected)b.innerHTML=catPic(low()?'asleep':'awake')},1600)},
+ pet(v,b){let t;do t=pickOne(SAYS[voice()]);while(t===S.say);S.say=t;$('#say').textContent=t;b.innerHTML=catPic('happy');b.firstElementChild.classList.add('hop');clearTimeout(S.pt);S.pt=setTimeout(()=>{if(b.isConnected)b.innerHTML=catPic(prof()?S.pose||'awake':'awake')},1600)},
  quiz(){S.o={k:'quiz',i:Math.min(get('quiz')?.i||0,QUIZ.length-1)};go()},
  look(){setP({t:Date.now()});go()},
  redo(){dlg.close();S.o={k:'quiz',i:0,redo:1};go()},
