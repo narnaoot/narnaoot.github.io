@@ -10,8 +10,8 @@
 
 Also still open, lower priority: the Home career line ("Apple 7 yrs · Consulting 2 · Elegrity 3 · eBay 1.5 — now SFMTA") omits Trust for Public Land (2000–2005). iCloud vs. iTunes — LinkedIn describes the outage-tracking system as iCloud, while the Work case study and Home teaser tell it as "Making iTunes' crashes countable" (confirm which is intended). The older copy-cliché list (below) is still paused.
 
-### IN PROGRESS — `loaf/` ADHD companion (Dec 30)
-- New unlisted app for **n4bil.com/loaf/**, on branch `claude/loaf-app`; see README for what it does and where things live. Friends don't have Claude accounts and mostly use iPhones, so it's a home-screen web app with no accounts.
+### DONE ✅ — `loaf/` ADHD companion (Dec 30)
+- New unlisted app for **n4bil.com/loaf/**; see README for what it does and where things live. Friends don't have Claude accounts and mostly use iPhones, so it's a home-screen web app with no accounts.
 - **Open:** Not yet tried on a real iPhone (check Add to Home Screen, offline, and saving/adding a backup).
 - **Decided for now:** phone and laptop don't sync by themselves; people move a backup file. Automatic sync would need a server holding mood and journal entries.
 
