@@ -1,6 +1,6 @@
 // Everything the app says lives here. Edit words freely; keep the ids, because saved progress points at them.
-const APP = 'Loaf';      // working name, change it here (and in <title>)
-const CAT = 'Loaf';      // the cat's default name; each person can rename theirs
+const APP = 'Sunny Spot'; // also in index.html (twice) and manifest.webmanifest
+const CAT = 'Smudge';      // the cat's default name; each person can rename theirs
 
 const AREAS = {
   start: {name:'Getting started', line:'You know what to do. The doing part won’t switch on.'},

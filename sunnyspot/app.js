@@ -14,7 +14,7 @@ const tick='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 /* ---------- storage: this device first, then the signed-in person's private space ---------- */
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-let owner=load('loaf:last'), key=owner?'loaf:v1:'+owner:'loaf:v1', I=load(key)||{}, col=null, sync='device', canStore=true;
+let owner=load('sunny:last'), key=owner?'sunny:v1:'+owner:'sunny:v1', I=load(key)||{}, col=null, sync='device', canStore=true;
 const dirty=new Set(); let flushing=false;
 const save=()=>{canStore=store(key,I)};
 const get=id=>I[id]&&!I[id].x?I[id]:null;
@@ -35,9 +35,9 @@ async function connect(){
     const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
     const uid=db&&user?await user.id():null; if(!uid)return;
     if(owner!==uid){
-      const mine=load('loaf:v1:'+uid)||{};
-      if(!owner){for(const i of Object.values(I))if(!mine[i.id]||mine[i.id].u<i.u)mine[i.id]=i;try{localStorage.removeItem('loaf:v1')}catch{}}
-      I=mine;owner=uid;key='loaf:v1:'+uid;store('loaf:last',uid);save();refresh();
+      const mine=load('sunny:v1:'+uid)||{};
+      if(!owner){for(const i of Object.values(I))if(!mine[i.id]||mine[i.id].u<i.u)mine[i.id]=i;try{localStorage.removeItem('sunny:v1')}catch{}}
+      I=mine;owner=uid;key='sunny:v1:'+uid;store('sunny:last',uid);save();refresh();
     }
     const c=db.collection('data/users/'+uid); let first=true;
     c.onSnapshot(s=>{
@@ -50,7 +50,7 @@ async function connect(){
 }
 
 /* ---------- state ---------- */
-let S={v:'today',o:null,say:null,draft:load('loaf:draft')||null,range:14,q:'',demo:false};
+let S={v:'today',o:null,say:null,draft:load('sunny:draft')||null,range:14,q:'',demo:false};
 const prof=()=>get('profile'), P=()=>prof()||{};
 const voice=()=>P().voice||'soft', catName=()=>P().cat||CAT;
 const order=()=>P().order||[...Object.keys(AREAS),'keep'];
@@ -81,7 +81,7 @@ function toast(t,undo){clearTimeout(toastT);const el=$('#toast');el.textContent=
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
-const backupFile=()=>new File([JSON.stringify({app:'loaf',v:1,items:I})],'loaf-backup-'+dayKey()+'.json',{type:'application/json'});
+const backupFile=()=>new File([JSON.stringify({app:'sunnyspot',v:1,items:I})],'sunny-spot-backup-'+dayKey()+'.json',{type:'application/json'});
 const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b?n:0;
 function clean(i){ // a backup is a file from outside: accept only shapes the app itself writes
   if(!i||typeof i!=='object'||!/^(profile|quiz|(lesson|check|note|keep|day|open)-[\w-]{1,60})$/.test(i.id)||!Number.isFinite(i.u))return null;
@@ -97,7 +97,7 @@ function clean(i){ // a backup is a file from outside: accept only shapes the ap
 }
 async function restore(file){
   try{
-    const d=JSON.parse(await file.text());if(d.app!=='loaf'||!d.items)throw 0;let n=0;
+    const d=JSON.parse(await file.text());if(d.app!=='sunnyspot'||!d.items)throw 0;let n=0;
     for(const r of Object.values(d.items)){const i=clean(r);if(i&&!(I[i.id]?.u>=i.u)){I[i.id]=i;dirty.add(i.id);n++}}
     save();flush();dlg.close();S.o=null;S.say=null;go();toast(n?'Entries added to this device':'Already up to date');
   }catch{toast('That doesn’t look like a backup from '+APP)}
@@ -113,10 +113,6 @@ function scene(title,say,pose){return `<section class="scene"><div class="orb"><
 
 const V={
 today(){
-  if(!prof()&&iOS&&!installed()&&!S.browser)return scene('First, give me a spot on your Home Screen','I’ll be easier to find, and I won’t lose your things.','awake')+`<div class="wrap stack">
-    <ol class="stack" style="padding-left:1.3em"><li>Tap the Share button, the square with an arrow. If you can’t see it, tap the ••• button first.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open ${APP} from its new icon and start there.</li></ol>
-    <p class="sm mut">Do this before you begin: the icon version keeps its own entries. If you stay in the browser, your iPhone can erase them after about a week without a visit.</p>
-    ${btn('browser','Use it in the browser anyway','btn')}</div>`;
   if(!prof())return scene('Soft structure for scattered days',`Hi, I’m ${catName()}. I’m a cat. I’m here to help, mostly by sitting.`,'awake')+`<div class="wrap stack">
     <p>Short lessons, quick resets and a place to notice how you’re doing. No streaks, no levels, nothing to fall behind on.</p>
     <p>First, 40 quick taps so I know where to start. It takes about five minutes. Skip anything, stop whenever, your place is kept.</p>
@@ -218,7 +214,7 @@ const toolUI={
  name:o=>{const f=o.f||(o.f=[]);return `<div class="mid"><h1>I notice I’m feeling ${f.length?esc(f.join(' and ')):'…'}</h1><p>Pick up to three. Close enough is fine.</p>${chips('feel',FEELS,f)}${f.length?`<p class="reply">You’re the one noticing it, so there’s more to you than this feeling. It’ll rise, peak and pass.</p>`:''}</div><div class="row">${f.length?btn('feelsave','Save to journal','btn pri'):''}${btn('after','Done','btn')}</div>`},
  dump:o=>o.L?(o.p!=null?`<div class="mid"><h1>${esc(o.L[o.p])}</h1><p>The rest can stay on the page. What’s the first thing your hands would do?</p><label>First tiny step<input id="step" placeholder="Open the drawer" value="${esc(o.step)}"></label></div><div class="row">${btn('dumpsit','Start, with the cat','btn pri')}${btn('dumpsave','Save it all to journal','btn')}</div>`
    :`<div class="mid"><h1>Which one would be the biggest relief to be rid of?</h1><div class="opt">${o.L.map((l,i)=>btn('dumppick',esc(l),'',i)).join('')}</div></div><div class="row">${btn('dumpsave','None, just save it','btn')}</div>`)
-   :`<div class="mid"><h1>Get it all out</h1><p>One thing per line. Spelling is off duty.</p><textarea id="dumpt" aria-label="Everything on your mind" style="min-height:220px" placeholder="Reply to Sam&#10;that weird car noise&#10;what am I doing with my life">${esc(load('loaf:dump')||'')}</textarea></div><div class="row">${btn('dumpgo','That’s all of it','btn pri')}</div>`,
+   :`<div class="mid"><h1>Get it all out</h1><p>One thing per line. Spelling is off duty.</p><textarea id="dumpt" aria-label="Everything on your mind" style="min-height:220px" placeholder="Reply to Sam&#10;that weird car noise&#10;what am I doing with my life">${esc(load('sunny:dump')||'')}</textarea></div><div class="row">${btn('dumpgo','That’s all of it','btn pri')}</div>`,
  shake:o=>`<div class="mid"><h1 id="mv">${o.on?MOVES[0]:'Shake it out'}</h1><p>Do it sitting down if that’s better. Skip anything that hurts.</p><p class="timer" id="cd">1:00</p></div><div class="row">${o.on?btn('tstop','Stop','btn'):btn('shakego','Start','btn pri')}</div>`,
  sit:o=>`<div class="mid"><div class="catb" style="width:min(250px,64%)">${catPic(o.on?'awake':'proud')}</div><h1>${o.step?esc(o.step):o.on?'I’m here. Carry on.':'What are we starting?'}</h1><p>${o.on?'You can stop any time. Starting was the hard part.':'You do the thing. I’ll sit here and not judge.'}</p>${o.on?`<p class="timer" id="cd">${mmss(o.m*60)}</p>`:''}</div><div class="row">${o.on?btn('tstop','Stop here','btn'):[5,10,25].map(n=>btn('sitgo',n+' min',n===5?'btn pri':'btn',n)).join('')}</div>`,
  sound:()=>`<div class="mid"><div class="catb" style="width:min(250px,64%)">${catPic('asleep')}</div><h1>Purrs and noise</h1><p>It keeps playing while you use the rest of the app.</p><div class="opt">${Object.entries(SOUNDS).map(([k,t])=>`<button data-a="play" data-v="${k}" aria-pressed="${snd?.k===k}">${t}</button>`).join('')}</div><label>Volume<input id="vol" type="range" min="0" max="100" value="${vol*100}"></label></div>`,
@@ -278,18 +274,25 @@ function render(){
   app.innerHTML=S.o?O[S.o.k](S.o):V[S.v]();drawMood();
 }
 function openDlg(h){dlg.innerHTML=`<div class="stack">${h}</div>`;if(!dlg.open)dlg.showModal()}
+// iPhones can't add a web app for you, so this can only show the way. Opens every visit until told not to.
+const canAdd=()=>iOS&&!installed()&&!window.claude;
+const openSteps=()=>openDlg(`<h2 tabindex="-1" autofocus>Give me a spot on your Home Screen</h2><p>I’ll be easier to find, and I won’t lose your things.</p>
+ <ol class="steps"><li><span>Tap the Share button <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3"/></svg>. If you can’t see it, tap ••• first.</span></li><li><span>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</span></li><li><span>Open me from the new icon.</span></li></ol>
+ <p class="sm mut">${prof()?'The icon version starts empty. To bring your entries along, save a backup in Settings here, then add it there.':'Do this before you begin: the icon version keeps its own entries.'} If you stay in the browser, your iPhone can erase them after about a week without a visit.</p>
+ <div class="row">${btn('dclose','Close','btn pri')}${btn('stepsoff','Don’t show this again','btn')}</div>`);
 const settings=()=>openDlg(`<h2>Settings</h2><label>Your name<input id="sname" maxlength="30" value="${esc(P().name)}"></label><label>The cat’s name<input id="scat" maxlength="30" value="${esc(catName())}"></label>
  <label>How the cat talks<select id="svoice">${[['soft','Gently'],['silly','Like a silly cat'],['quiet','Barely at all']].map(([v,t])=>`<option value="${v}" ${voice()===v?'selected':''}>${t}</option>`).join('')}</select></label>
  <div class="row">${btn('setsave','Save','btn pri')}${btn('redo','Take the quiz again','btn')}</div>
  <h3>Your data</h3><p class="sm">${sync==='account'?'Saved privately to your Claude account, so it follows you between devices. Other people using this page, including whoever shared it, can’t see it in the app.':canStore?installed()?'Saved only on this device. Nobody else can see it, including whoever sent you the app. Removing the app will erase it, so save a backup first.':'Saved only in this browser. Nobody else can see it, including whoever sent you the link. Clearing your browser data will erase it.':'This browser won’t let the app save anything, so what you write will be lost when you close it.'}</p>
  <p class="sm">To use ${APP} on another device, save a backup here, send it to yourself, then add it there. Do it again whenever you want them to match. Anyone who has the file can read it.</p>
  <div class="row">${btn('backup','Save a backup','btn')}${btn('pickfile','Add a backup','btn')}<input id="bfile" type="file" accept=".json,application/json" hidden></div>
+ ${canAdd()?btn('homesteps','How to add me to your Home Screen','btn'):''}
  ${deferred?btn('install','Install as an app','btn'):''}
  ${btn('wipe','Delete everything','lnk')}<div>${btn('dclose','Close','btn')}</div>`);
 
 /* ---------- actions ---------- */
 const setP=o=>put('profile',{...P(),...o});
-const saveDraft=()=>store('loaf:draft',S.draft);
+const saveDraft=()=>store('sunny:draft',S.draft);
 function scoreQuiz(){const a=get('quiz')?.a||{},s={};
   for(const k in AREAS){const v=QUIZ.filter(q=>q.a===k&&a[q.id]!=null).map(q=>a[q.id]);if(v.length)s[k]=v.reduce((x,y)=>x+y,0)/v.length}
   const ord=[...Object.keys(AREAS)].sort((x,y)=>(s[y]??-1)-(s[x]??-1));
@@ -337,8 +340,8 @@ const A={
  feelsave(){addNote('','I notice I’m feeling '+S.o.f.join(' and ')+'.');toast('Saved to journal');A.after()},
  dumpgo(){const L=$('#dumpt').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return toast('Write one thing, even “no idea”');S.o.L=L;go()},
  dumppick(v){S.o.p=+v;go()},
- dumpsave(){addNote('Brain dump',S.o.L.join('\n'));store('loaf:dump','');toast('Saved to journal');A.after()},
- dumpsit(){const s=$('#step').value.trim();addNote('Brain dump',S.o.L.join('\n'));store('loaf:dump','');S.o={k:'tool',t:'sit',step:s||S.o.L[S.o.p]};go();toast('List saved to journal')},
+ dumpsave(){addNote('Brain dump',S.o.L.join('\n'));store('sunny:dump','');toast('Saved to journal');A.after()},
+ dumpsit(){const s=$('#step').value.trim();addNote('Brain dump',S.o.L.join('\n'));store('sunny:dump','');S.o={k:'tool',t:'sit',step:s||S.o.L[S.o.p]};go();toast('List saved to journal')},
  shakego(){S.o.on=1;go();countdown(60,e=>{const m=$('#mv'),t=MOVES[Math.min(5,Math.floor(e/10))];if(m&&m.textContent!==t)m.textContent=t})},
  sitgo(v){S.o.on=1;S.o.m=+v;go();countdown(v*60)},tstop(){stopT();A.after()},
  play(v){try{play(v)}catch{toast('Sound isn’t available here')}S.o?.t==='sound'?(render(),refocus('play',v)):$('#tools').querySelector('[data-a=play]')?.remove()},
@@ -347,20 +350,20 @@ const A={
  help(){openDlg(`<h2>Talk to a person</h2><p>If you might hurt yourself or you’re in danger, call your local emergency number now: 911 in the US and Canada, 999 in the UK, 112 across the EU.</p>
   <ul class="list"><li class="item"><div><h3>US and Canada: 988</h3><p>Call or text, any time. <a href="https://988lifeline.org/">988lifeline.org</a></p></div></li><li class="item"><div><h3>UK and Ireland: 116 123</h3><p>Samaritans, free, any time. <a href="https://www.samaritans.org/">samaritans.org</a></p></div></li><li class="item"><div><h3>Anywhere else</h3><p>Look up a helpline by country at <a href="https://findahelpline.com/">findahelpline.com</a></p></div></li></ul>
   <p class="sm mut">Nobody watches what you write in ${APP}, so it can’t call for help on your behalf.</p>${btn('dclose','Close','btn')}`)},
- browser(){S.browser=1;go()},
+ homesteps(){openSteps()},stepsoff(){store('sunny:nosteps',1);dlg.close();toast('Okay. The steps are in Settings if you want them')},
  async install(){const d=deferred;deferred=null;dlg.close();await d?.prompt()},
  async backup(){const f=backupFile();if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup saved')},
  pickfile(){$('#bfile').click()},
- settings,setsave(){setP({name:$('#sname').value.trim(),cat:$('#scat').value.trim()||CAT,voice:$('#svoice').value});S.say=null;dlg.close();S.o||render();toast('Saved')},
+ settings,setsave(){const c=$('#scat').value.trim();setP({name:$('#sname').value.trim(),cat:c===CAT?'':c,voice:$('#svoice').value});S.say=null;dlg.close();S.o||render();toast('Saved')},
  wipe(){openDlg(`<h2>Delete everything?</h2><p>Your quiz, lessons, check-ins and journal will be erased. This can’t be undone.</p><div class="row">${btn('wipeyes','Delete it all','btn pri')}${btn('settings','Keep it','btn')}</div>`)},
- wipeyes(){stopT();if(owner)Object.keys(I).forEach(id=>del(id));else{I={};save()}try{localStorage.removeItem('loaf:draft');localStorage.removeItem('loaf:dump')}catch{}S={...S,o:null,say:null,draft:null,held:null,c:null,edit:null,v:'today'};dlg.close();go();toast('Everything’s deleted')}
+ wipeyes(){stopT();if(owner)Object.keys(I).forEach(id=>del(id));else{I={};save()}try{localStorage.removeItem('sunny:draft');localStorage.removeItem('sunny:dump');localStorage.removeItem('sunny:nosteps')}catch{}S={...S,o:null,say:null,draft:null,held:null,c:null,edit:null,v:'today'};dlg.close();go();toast('Everything’s deleted')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('mouseover',e=>{const b=e.target.closest('[data-a=dot],[data-a=tip]');if(b)A[b.dataset.a](b.dataset.v)});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='jtext'){S.draft.b=t.value;saveDraft()}
-  if(t.id==='dumpt')store('loaf:dump',t.value);
+  if(t.id==='dumpt')store('sunny:dump',t.value);
   if(t.id==='jsearch'){S.q=t.value;$('#notes').innerHTML=notes(kind('note').sort((a,b)=>b.t-a.t).filter(n=>(n.p+' '+n.b).toLowerCase().includes(S.q.toLowerCase())))}
   if(t.id==='vol'){vol=t.value/100;if(snd)snd.g.gain.value=vol}
   if(t.id==='step')S.o.step=t.value;
@@ -376,7 +379,7 @@ $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.has
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 const ro=new ResizeObserver(drawMood);ro.observe(app);
 const snap=()=>({o:S.o&&!S.o.on?S.o:null,c:S.c||null,edit:S.edit||null});
-function start(d){route();if(d?.o&&O[d.o.k])S.o=d.o;if(d?.c)S.c=d.c;if(d?.edit&&get(d.edit))S.edit=d.edit;render();connect()}
+function start(d){route();if(d?.o&&O[d.o.k])S.o=d.o;if(d?.c)S.c=d.c;if(d?.edit&&get(d.edit))S.edit=d.edit;render();connect();if(canAdd()&&!load('sunny:nosteps'))openSteps()}
 window.claude?.hot?.snapshot?.(snap);
 if('serviceWorker' in navigator&&!window.claude&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(installed())navigator.storage?.persist?.();
