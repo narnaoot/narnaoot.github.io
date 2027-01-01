@@ -13,6 +13,7 @@ Also still open, lower priority: the Home career line ("Apple 7 yrs · Consultin
 ### DONE ✅ — Riana's game, second version (Jan 1)
 - **n4bil.com/riana-xmas/** now has Kitty Crush's gameplay with the six characters from Riana's first game. The first version is unchanged at **n4bil.com/riana-old/**. Both unlisted and `noindex`; see README.
 - The first version's second tile set is only in `riana-old/`.
+- The level host only winks (no hop; Nabil's preference), and the board no longer shifts when the tip below it changes length.
 
 ### DONE ✅ — `kittycrush/` game (Jan 1)
 - New unlisted page at **n4bil.com/kittycrush**: "Kitty Crush Sweets," a match-3 game Nabil designed in a Claude chat, with his own pictures for the candies, mascot, covers and icon. Not in the nav, `noindex`; see README for how it works.
