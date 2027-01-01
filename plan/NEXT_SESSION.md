@@ -10,6 +10,11 @@
 
 Also still open, lower priority: the Home career line ("Apple 7 yrs · Consulting 2 · Elegrity 3 · eBay 1.5 — now SFMTA") omits Trust for Public Land (2000–2005). iCloud vs. iTunes — LinkedIn describes the outage-tracking system as iCloud, while the Work case study and Home teaser tell it as "Making iTunes' crashes countable" (confirm which is intended). The older copy-cliché list (below) is still paused.
 
+### DONE ✅ — `kittycrush/` game (Jan 1)
+- New unlisted page at **n4bil.com/kittycrush**: "Kitty Crush Sweets," a match-3 game Nabil designed in a Claude chat, with his own pictures for the candies, mascot, covers and icon. Not in the nav, `noindex`; see README for how it works.
+- **Open:** not yet tried on a real iPhone from this address (check Add to Home Screen, the icon, and that progress brought by a `#save=` link is there when it opens from the icon).
+- The Claude artifact and this copy are separate: a change to one has to be made in the other, and progress doesn't sync between them.
+
 ### DONE ✅ — `sunnyspot/` ADHD companion (Dec 30)
 - New unlisted app for **n4bil.com/sunnyspot/**; see README for what it does and where things live. Friends don't have Claude accounts and mostly use iPhones, so it's a home-screen web app with no accounts.
 - **Names:** the app is Sunny Spot (it started as "Loaf", at `loaf/`); the cat is Smudge for now.
