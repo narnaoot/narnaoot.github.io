@@ -10,6 +10,10 @@
 
 Also still open, lower priority: the Home career line ("Apple 7 yrs · Consulting 2 · Elegrity 3 · eBay 1.5 — now SFMTA") omits Trust for Public Land (2000–2005). iCloud vs. iTunes — LinkedIn describes the outage-tracking system as iCloud, while the Work case study and Home teaser tell it as "Making iTunes' crashes countable" (confirm which is intended). The older copy-cliché list (below) is still paused.
 
+### DONE ✅ — Riana's game, second version (Jan 1)
+- **n4bil.com/riana-xmas/** now has Kitty Crush's gameplay with the six characters from Riana's first game. The first version is unchanged at **n4bil.com/riana-old/**. Both unlisted and `noindex`; see README.
+- The first version's second tile set is only in `riana-old/`.
+
 ### DONE ✅ — `kittycrush/` game (Jan 1)
 - New unlisted page at **n4bil.com/kittycrush**: "Kitty Crush Sweets," a match-3 game Nabil designed in a Claude chat, with his own pictures for the candies, mascot, covers and icon. Not in the nav, `noindex`; see README for how it works.
 - **Open:** not yet tried on a real iPhone from this address (check Add to Home Screen, the icon, and that progress brought by a `#save=` link is there when it opens from the icon).
