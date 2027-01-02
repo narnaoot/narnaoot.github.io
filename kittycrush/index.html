@@ -500,7 +500,7 @@ const show={
     if(e.made.length)await wait(130);
   },
   async fall(e){await Promise.all(e.mv.map(m=>{let v=V.get(m.t.id);if(!v)v=view(m.t,m.y0*W+m.x);v.x=m.x;v.y=m.y0;return tw(v,{y:m.y1},150+75*Math.sqrt(m.y1-m.y0),'drop',m.x*6)}))},
-  async deliver(e){shout('Milk delivered!');cheer('thumb');meow(1.3);tone(880,0,.2);tone(1175,.1,.25);await Promise.all(e.ts.map(({i,t})=>{const v=V.get(t.id);burst(i%W,i/W|0,'#ffd23f',14);return tw(v,{s:1.5,a:0},330).then(()=>V.delete(t.id))}));hud()},
+  async deliver(e){{const g=G.goals.find(g=>g.k=='d'),n=left(G,g);shout('Milk delivered!',n?n+' to go':'That’s all of them')}cheer('thumb');meow(1.3);tone(880,0,.2);tone(1175,.1,.25);await Promise.all(e.ts.map(({i,t})=>{const v=V.get(t.id);burst(i%W,i/W|0,'#ffd23f',14);return tw(v,{s:1.5,a:0},330).then(()=>V.delete(t.id))}));hud()},
   async dress(e){for(const i of e.cells){const t=G.b[i],v=V.get(t.id);if(!v)continue;v.sp=t.s;v.s=.6;tw(v,{s:1},220,'back');tone(500+Math.random()*700,Math.random()*.15,.1)}await wait(330)},
   async shuffle(){shout('Shuffle!','No moves left');await Promise.all([...V.values()].map(v=>tw(v,{x:3,y:3.5,s:.5},260)));await Promise.all(G.b.map((t,i)=>{const v=V.get(t.id)||view(t,i);v.ice=t.ice||0;return tw(v,{x:i%W,y:i/W|0,s:1},300)}))},
   async spread(e){const v=V.get(e.old.id);if(v)v.m=2;tone(300,0,.25,'sawtooth',.07,120);if(v)await tw(v,{s:0},170,'in');V.delete(e.old.id);const n=view(e.n,e.i);n.s=0;tip('The cucumbers spread. Break one each move to stop them.');await tw(n,{s:1},230,'back');hud()},
