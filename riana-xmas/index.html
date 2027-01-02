@@ -49,7 +49,6 @@ button:focus-visible,canvas:focus-visible{outline:3px solid var(--sun);outline-o
 #crew button:nth-child(n+4)::before{height:clamp(6px,2vh,20px)}
 #crew b{width:calc(var(--o)*.2);height:calc(var(--o)*.1);border-radius:3px 3px 0 0;background:var(--sun);margin-bottom:-4px}
 #crew svg{width:var(--o);height:var(--o);border-radius:50%;box-shadow:0 0 0 3px var(--sun),0 6px 16px #0007;display:block}
-#crew button:active{transform:rotate(5deg)}
 #sofa{position:relative;background:var(--pine);border-top:4px solid var(--sun);padding:16px 0 calc(14px + var(--b))}
 #sofa>div{max-width:480px;margin:0 auto;padding:0 20px}
 #sofa p{margin:14px 0 0;text-align:center;font-size:16px}
@@ -82,7 +81,7 @@ button:focus-visible,canvas:focus-visible{outline:3px solid var(--sun);outline-o
 #goals div{display:flex;flex-direction:column;align-items:center;width:46px;line-height:1}
 #goals svg{width:33px;height:33px}#goals svg svg{width:auto;height:auto}#goals .num{font-size:15px;margin-top:1px;height:17px}
 #goals .num svg{width:17px;height:17px}
-.bump{animation:bump .3s}@keyframes bump{40%{transform:scale(1.25)}}
+.bump .num{animation:bump .3s}@keyframes bump{40%{transform:scale(1.25)}}
 #frame{position:relative;z-index:0;padding:9px}
 #shape{position:absolute;left:0;top:0;z-index:-1;overflow:visible}
 #frame canvas{display:block;border-radius:18px;touch-action:none;background:#0a2c20}
@@ -91,7 +90,6 @@ button:focus-visible,canvas:focus-visible{outline:3px solid var(--sun);outline-o
 #call b,#call span{display:block;font:400 clamp(34px,10.6vw,52px)/1.05 Shrikhand,Georgia,serif;color:var(--sun);-webkit-text-stroke:9px #5a0c27;paint-order:stroke fill}
 #call span{font:900 23px/1.1 Nunito,system-ui,sans-serif;color:#fff;-webkit-text-stroke-width:7px;margin-top:2px}
 @keyframes call{0%{transform:scale(.3) rotate(-9deg);opacity:0}25%{transform:scale(1) rotate(-3deg);opacity:1}75%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:scale(1.1) translateY(-26px);opacity:0}}
-.shake #frame{animation:shake .32s}@keyframes shake{20%{transform:translate(-5px,3px)}45%{transform:translate(5px,-3px)}70%{transform:translate(-3px,-2px)}}
 #low{width:100%;padding:20px 12px 8px;display:grid;gap:12px;justify-items:center;align-content:start;min-height:138px}
 #zoom{display:flex;align-items:center;width:100%;height:50px;border-radius:25px;background:var(--cream);color:var(--ink);box-shadow:0 5px 0 #7a1030;position:relative;overflow:hidden;text-align:left}
 #zoom i{position:absolute;inset:0 auto 0 0;width:0;background:var(--sun);transition:width .35s}
@@ -102,7 +100,7 @@ button:focus-visible,canvas:focus-visible{outline:3px solid var(--sun);outline-o
 #tip{text-align:center;text-wrap:balance;font-size:15px;line-height:1.25;margin:0;min-height:29px;padding:5px 15px;border-radius:15px;background:#0d3a2acc;color:#fff}#tip:empty{visibility:hidden}
 
 #ov{position:absolute;inset:0;background:#1c0511e0;display:grid;place-items:safe center;overflow-y:auto;padding:calc(92px + var(--t)) 20px calc(24px + var(--b));z-index:9}
-#card{width:100%;max-width:350px;background:var(--cream);color:#2a0718;border-radius:30px;padding:0 22px 16px;text-align:center;box-shadow:0 8px 0 var(--sun);animation:card .35s}@keyframes card{0%{transform:scale(.8)}60%{transform:scale(1.04)}}
+#card{width:100%;max-width:350px;background:var(--cream);color:#2a0718;border-radius:30px;padding:0 22px 16px;text-align:center;box-shadow:0 8px 0 var(--sun);animation:card .35s}@keyframes card{0%{opacity:0}}
 #card .face{width:136px;height:136px;margin:-76px auto -2px}
 #card .face>svg{width:100%;height:100%;filter:drop-shadow(0 5px 8px #0006)}
 #card h2{font-size:33px;color:#a3122f}#card q,#card small{display:block;margin:8px 0 2px;font-size:17px;font-style:italic;quotes:none}#card small{font-style:normal;font-size:15px;opacity:.75;margin:2px 0}#card p{margin:8px 0 16px;font-size:17px}
@@ -494,7 +492,7 @@ function layout(){
 /*ANIMATION: tiles live in cell units*/
 const V=new Map(),tws=new Set,parts=[],floats=[],fxs=[];let raf=0,last=0,sel=-1,hint=null,cur=-1,idle=0,busy=false;
 const draw1=()=>{if(!raf)raf=requestAnimationFrame(frame)};
-const E={out:t=>1-(1-t)**3,in:t=>t*t,lin:t=>t,back:t=>1+2.7*(t-1)**3+1.7*(t-1)**2,drop:t=>t<.72?(t/.72)**2:1-.16*Math.sin((t-.72)/.28*Math.PI)*(1-t)*2};
+const E={out:t=>1-(1-t)**3,in:t=>t*t,lin:t=>t,drop:t=>t*t};
 function tw(o,to,ms,ease='out',delay=0){return new Promise(res=>{tws.add({o,to,ms:calm.matches?Math.min(ms,90):ms,ease:E[ease],t:-delay,from:null,res});draw1()})}
 const wait=ms=>tw({},{},ms,'lin');
 const view=(t,i)=>{const v={t,x:i%W,y:i/W|0,s:1,a:1,m:0,w:0,ice:t.ice||0,hp:t.hp||0,sp:t.s||0};V.set(t.id,v);return v};
@@ -511,11 +509,12 @@ function frame(now){
   if(cur>=0&&document.activeElement==cv){cx.strokeStyle='#fff';cx.lineWidth=3;cx.strokeRect(cur%W*S+2,(cur/W|0)*S+2,S-4,S-4)}
   const ph=now/160;
   for(const v of V.values()){if(v.a<=0||v.s<=0)continue;const t=v.t;let dx=0,r=v.r||0;
-    if(hint&&hint.includes(t.id))r=Math.sin(ph*1.4)*.13;if(v.shake>0)dx=Math.sin(v.shake*22)*.07;
+    const tip=hint&&hint.includes(t.id);if(v.shake>0)dx=Math.sin(v.shake*22)*.07;
     if(t.b){sprite(t.b=='box'?'box'+Math.min(2,Math.max(1,v.hp)):t.b,v.x+dx,v.y,v.s*.92,v.a,r);continue}
     const sp=v.sp,z=v.s*(v.ice?.9:.95),q=v.x+dx;
     if(sp==YARN)sprite('yarn',q,v.y,z*(1+Math.sin(ph/2)*.03),v.a,r+Math.sin(ph/3)*.07);
-    else{sprite(t.c+(v.m||v.wink>now||hint&&hint.includes(t.id)?'w':'0'),q,v.y,z,v.a,r);if(sp)sprite('over'+sp,q,v.y,z,v.a,r)}
+    else{sprite(t.c+(v.m||v.wink>now||tip&&now%1100<550?'w':'0'),q,v.y,z,v.a,r);if(sp)sprite('over'+sp,q,v.y,z,v.a,r);
+      if(tip){cx.globalAlpha=1;cx.strokeStyle='#f6c445';cx.lineWidth=S*.07;cx.beginPath();cx.roundRect((v.x+.05)*S,(v.y+.05)*S,S*.9,S*.9,S*.2);cx.stroke()}}
     if(v.ice){sprite('ice',v.x+dx,v.y,v.s*.97,v.a);if(v.ice>1)sprite('ice2',v.x+dx,v.y,v.s*.97,v.a*.92)}
     if(t.tick>0&&v.s>.5){sprite('clock',v.x+.27,v.y+.27,.52,v.a);cx.globalAlpha=v.a;cx.fillStyle=t.tick<4?'#c8103f':'#2a0718';cx.font=`900 ${S*.25}px Nunito,system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(Math.min(t.tick,G?G.L.alarm:9),(v.x+.77)*S,(v.y+.79)*S)}
   }
@@ -543,7 +542,6 @@ function fxShow(f){
 }
 const SHOUT=['','','Smooth!','Smooth!','Swoon!','Dashing!','Heart eyes!','Irresistible!','Showstopper!','Jingle bells!','Ho ho ho!'];
 function shout(a,b){const d=document.createElement('div'),x=document.createElement('b');x.textContent=a;d.append(x);if(b){const y=document.createElement('span');y.textContent=b;d.append(y)}$('#call').replaceChildren(d);setTimeout(()=>d.remove(),950)}
-function jolt(k){const c=$('#cat');c.classList.remove(k);void c.offsetWidth;c.classList.add(k)}
 
 const show={
   async nope({a,b}){const v=V.get(G.b[a]?.id),w=V.get(G.b[b]?.id);tone(200,0,.16,'triangle',.14,140);
@@ -552,7 +550,7 @@ const show={
   async swap({a,b}){tone(520,0,.08,'sine',.12,700);await Promise.all([a,b].map(i=>tw(V.get(G.b[i].id),{x:i%W,y:i/W|0},150)))},
   async clear(e){
     const f=Math.max(.68,1-.045*(e.chain-1));pop(e.chain-1);
-    if(e.chain>2){const n=Math.min(e.chain,10);shout(SHOUT[n],`Streak x${e.chain}`);bells(1+.05*e.chain);cheer();if(e.chain>5)jolt('shake')}
+    if(e.chain>2){const n=Math.min(e.chain,10);shout(SHOUT[n],`Streak x${e.chain}`);bells(1+.05*e.chain);cheer();}
     e.fx.forEach(fxShow);if(e.fx.length){tone(160,0,.35,'sawtooth',.09,900);}
     const all=[];let sx=0,sy=0;
     for(const g of e.gone){const v=V.get(g.t.id),x=g.i%W,y=g.i/W|0;sx+=x;sy+=y;if(!v)continue;v.m=1;
@@ -562,16 +560,16 @@ const show={
     for(const h of e.melt){const v=V.get(h.t.id);if(!v)continue;v.ice=h.t.ice;if(!v.ice)v.m=1;burst(h.i%W,h.i/W|0,'#c8f4ff',8);tone(1500,.02,.12,'sine',.08,2600);v.shake=1;all.push(tw(v,{shake:0},240*f,'lin').then(()=>{v.m=0}))}
     for(const i of e.milk){milkView[i]--;burst(i%W,i/W|0,'#fff',3)}
     hud();await Promise.all(all);
-    for(const m of e.made){const v=view(m.t,m.i);v.s=.2;all.push(tw(v,{s:1},190,'back'));tone(660,0,.25,'triangle',.15,1320)}
+    for(const m of e.made){const v=view(m.t,m.i);v.s=.6;all.push(tw(v,{s:1},190,'out'));tone(660,0,.25,'triangle',.15,1320)}
     if(e.made.length)await wait(130);
   },
   async fall(e){await Promise.all(e.mv.map(m=>{let v=V.get(m.t.id);if(!v)v=view(m.t,m.y0*W+m.x);v.x=m.x;v.y=m.y0;return tw(v,{y:m.y1},150+75*Math.sqrt(m.y1-m.y0),'drop',m.x*6)}))},
-  async deliver(e){shout('Cocoa delivered!');cheer();bells(1.3);tone(880,0,.2);tone(1175,.1,.25);await Promise.all(e.ts.map(({i,t})=>{const v=V.get(t.id);burst(i%W,i/W|0,'#f6c445',14);return tw(v,{s:1.5,a:0},330).then(()=>V.delete(t.id))}));hud()},
-  async dress(e){for(const i of e.cells){const t=G.b[i],v=V.get(t.id);if(!v)continue;v.sp=t.s;v.s=.6;tw(v,{s:1},220,'back');tone(500+Math.random()*700,Math.random()*.15,.1)}await wait(330)},
+  async deliver(e){{const g=G.goals.find(g=>g.k=='d'),n=left(G,g);shout('Cocoa delivered!',n?n+' to go':'That’s all of them')}cheer();bells(1.3);tone(880,0,.2);tone(1175,.1,.25);await Promise.all(e.ts.map(({i,t})=>{const v=V.get(t.id);burst(i%W,i/W|0,'#f6c445',14);return tw(v,{s:1.5,a:0},330).then(()=>V.delete(t.id))}));hud()},
+  async dress(e){for(const i of e.cells){const t=G.b[i],v=V.get(t.id);if(!v)continue;v.sp=t.s;v.s=.6;tw(v,{s:1},220,'out');tone(500+Math.random()*700,Math.random()*.15,.1)}await wait(330)},
   async shuffle(){shout('Shuffle!','No moves left');await Promise.all([...V.values()].map(v=>tw(v,{x:3,y:3.5,s:.5},260)));await Promise.all(G.b.map((t,i)=>{const v=V.get(t.id)||view(t,i);v.ice=t.ice||0;return tw(v,{x:i%W,y:i/W|0,s:1},300)}))},
-  async spread(e){const v=V.get(e.old.id);if(v)v.m=2;tone(300,0,.25,'sawtooth',.07,120);if(v)await tw(v,{s:0},170,'in');V.delete(e.old.id);const n=view(e.n,e.i);n.s=0;tip('The lights tangled some more. Break one each move to stop them.');await tw(n,{s:1},230,'back');hud()},
-  async alarm(e){const v=V.get(e.tile.id);shout('Alarm!','3 moves lost');jolt('shake');for(let k=0;k<4;k++)tone(k%2?900:1150,k*.08,.08,'square',.06);bells(.6,.3);hud();if(v){v.shake=1;await tw(v,{shake:0},450,'lin')}await wait(250)},
-  async dash(e){shout('Mistletoe!');cheer();bells(1.2);bells(1.5,.25);hud();if(calm.matches)return;const a=rnd(6);fxs.push({t:0,ms:680,draw(t){for(let k=0;k<3;k++){const q=-2+(t*1.35-k*.1)*(W+4),c=(a+k*2)%6;cx.globalAlpha=.55;cx.fillStyle=CREW[c].bg[0];cx.fillRect(0,(e.top+k+.2)*S,Math.max(0,q+.3)*S,S*.6);sprite(c+'w',q,e.top+k+Math.sin(t*26+k)*.1,1.3,1,Math.sin(t*26+k)*.12);if(Math.random()<.4)burst(q-1,e.top+k,'#ff8fcf',1)}}});await wait(470)}
+  async spread(e){const v=V.get(e.old.id);if(v)v.m=2;tone(300,0,.25,'sawtooth',.07,120);if(v)await tw(v,{s:0},170,'in');V.delete(e.old.id);const n=view(e.n,e.i);n.s=0;tip('The lights tangled some more. Break one each move to stop them.');await tw(n,{s:1},230,'out');hud()},
+  async alarm(e){const v=V.get(e.tile.id);shout('Time’s up!','3 moves lost');for(let k=0;k<4;k++)tone(k%2?900:1150,k*.08,.08,'square',.06);bells(.6,.3);hud();if(v){v.shake=1;await tw(v,{shake:0},450,'lin')}await wait(250)},
+  async dash(e){shout('Mistletoe!');cheer();bells(1.2);bells(1.5,.25);hud();if(calm.matches)return;const a=rnd(6);fxs.push({t:0,ms:680,draw(t){for(let k=0;k<3;k++){const q=-2+(t*1.35-k*.1)*(W+4),c=(a+k*2)%6;cx.globalAlpha=.55;cx.fillStyle=CREW[c].bg[0];cx.fillRect(0,(e.top+k+.2)*S,Math.max(0,q+.3)*S,S*.6);sprite(c+'w',q,e.top+k,1.3);if(Math.random()<.4)burst(q-1,e.top+k,'#ff8fcf',1)}}});await wait(470)}
 };
 async function run(gen){
   busy=true;hint=null;sel=-1;const g=G;
